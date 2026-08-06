@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>펀더멘털·해자 종합 체크리스트 (7모듈 통합)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,900&family=Noto+Sans+KR:wght@300;400;500;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#0e1119; --panel:#161b27; --panel-2:#1d2434; --line:#2a3344;
+    --text:#e9e7df; --muted:#8a93a6; --gold:#c8a55b; --gold-dim:#9a7e44;
+    --buy:#3fb07a; --hold:#7fae5e; --sell:#e0a13f; --exit:#e0524f; --wait:#3f82d6;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:#0a0c12;color:var(--text);font-family:"Noto Sans KR",system-ui,sans-serif;line-height:1.55;padding:22px 14px 60px;-webkit-font-smoothing:antialiased}
+  .page{
+    width:794px;max-width:100%;margin:0 auto;background:var(--ink);
+    border:1px solid var(--line);border-radius:6px;padding:28px 30px 30px;
+    box-shadow:0 18px 60px rgba(0,0,0,.5);
+  }
+  .num{font-family:"IBM Plex Mono",monospace;font-variant-numeric:tabular-nums}
+  .eyebrow{font-family:"IBM Plex Mono",monospace;font-size:10.5px;letter-spacing:.26em;text-transform:uppercase;color:var(--gold);margin-bottom:10px}
+  h1{font-family:"Fraunces",serif;font-weight:900;font-size:30px;line-height:1.08;letter-spacing:-.01em}
+  h1 small{display:block;font-weight:400;font-size:14px;font-style:italic;color:var(--muted);margin-top:6px}
+  .topmeta{margin-top:12px;display:flex;flex-wrap:wrap;gap:6px 18px;font-family:"IBM Plex Mono",monospace;font-size:11px;color:var(--muted)}
+  .topmeta b{color:var(--text);font-weight:500}
+  .warn{margin-top:14px;border:1px solid var(--gold-dim);border-radius:5px;background:rgba(200,165,91,.08);padding:10px 13px;font-size:12.5px;color:#e9d9b4}
+  .warn b{color:var(--gold)}
+
+  .modulehead{margin-top:34px;padding-top:20px;border-top:2px solid var(--line)}
+  .modulehead:first-of-type{margin-top:22px}
+  .modulehead .eyebrow2{font-family:"IBM Plex Mono",monospace;font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold-dim);margin-bottom:6px}
+  .modulehead h2.mtitle{font-family:"Fraunces",serif;font-size:22px;font-weight:700}
+  .modulehead .msub{font-size:13px;color:var(--muted);margin-top:4px}
+  .modulehead .msub b{color:var(--text);font-weight:500}
+
+  .legend{display:flex;gap:10px;margin:16px 0 4px;flex-wrap:wrap}
+  .chip{flex:1;min-width:220px;border:1px solid var(--line);border-radius:5px;padding:10px 13px;background:var(--panel)}
+  .chip .k{font-family:"IBM Plex Mono",monospace;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold)}
+  .chip .v{font-size:12.5px;color:var(--muted);margin-top:3px}
+  .chip .v b{color:var(--text);font-weight:500}
+
+  .main{display:grid;grid-template-columns:1fr 320px;gap:20px;margin-top:20px;align-items:start}
+
+  .inputs h3,.ref h3,.actions h3,.usage h3{font-family:"Fraunces",serif;font-size:15px;font-weight:600;margin-bottom:10px;padding-bottom:7px;border-bottom:1px solid var(--line)}
+  .field{margin-bottom:15px}
+  .field label{display:block;font-size:12.5px;font-weight:500;margin-bottom:5px}
+  .field label .w{font-family:"IBM Plex Mono",monospace;font-size:10px;color:var(--gold-dim);margin-left:6px}
+  select, input[type=number]{
+    width:100%;background:var(--panel-2);color:var(--text);border:1px solid var(--line);
+    border-radius:5px;padding:9px 11px;font-family:"IBM Plex Mono",monospace;font-size:13px;cursor:pointer;
+  }
+  select{
+    appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--gold) 50%),linear-gradient(135deg,var(--gold) 50%,transparent 50%);
+    background-position:calc(100% - 16px) 17px,calc(100% - 11px) 17px;background-size:5px 5px,5px 5px;background-repeat:no-repeat;
+  }
+  select:focus, input:focus{outline:2px solid var(--gold-dim);outline-offset:1px}
+  .hint{font-family:"IBM Plex Mono",monospace;font-size:10.5px;color:var(--muted);margin-top:4px}
+  .hint b{color:var(--gold)}
+
+  .result{position:sticky;top:14px}
+  .badge{margin-top:12px;border:1px solid var(--line);border-radius:6px;background:var(--panel);padding:14px 15px;text-align:center}
+  .badge .stage{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.18em;color:var(--muted)}
+  .zoneName{font-family:"Fraunces",serif;font-weight:900;font-size:19px;margin:3px 0 2px}
+  .zoneSub{font-size:12.5px;color:var(--muted)}
+  .conf{margin-top:9px;font-family:"IBM Plex Mono",monospace;font-size:10.5px;color:var(--gold-dim)}
+
+  .actions{margin-top:20px}
+  .actionCard{border:1px solid var(--line);border-left-width:4px;border-radius:6px;background:var(--panel);padding:16px 18px}
+  .actSummary{font-size:13.5px;color:#d7d4cb;margin-bottom:11px}
+  .actSummary b{color:var(--gold);font-weight:500}
+  .actList{list-style:none}
+  .actList li{position:relative;padding:6px 0 6px 22px;font-size:12.5px;border-bottom:1px dashed var(--line)}
+  .actList li:last-child{border-bottom:none}
+  .actList li::before{content:"";position:absolute;left:2px;top:13px;width:7px;height:7px;border-radius:50%;background:var(--gold)}
+  .actList li b{font-weight:700}
+  .actverb{display:inline-block;font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.1em;padding:3px 9px;border-radius:4px;margin-bottom:10px;font-weight:600}
+
+  .redflags{margin-top:14px;display:flex;flex-direction:column;gap:8px}
+  .rf-item{border:1px solid var(--line);border-radius:5px;background:var(--panel);padding:10px 12px}
+  .rf-item .rf-top{display:flex;justify-content:space-between;align-items:flex-start;font-size:13px;font-weight:500;gap:10px}
+  .rf-item .rf-flag{font-family:"IBM Plex Mono",monospace;font-size:10px;font-weight:700;padding:2px 8px;border-radius:3px;white-space:nowrap;margin-top:2px}
+  .rf-item .rf-explain{font-size:12px;color:var(--muted);margin-top:6px;line-height:1.6;padding-left:25px}
+  .rf-item .rf-explain b{color:var(--gold)}
+  .rf-item label{display:flex;align-items:flex-start;gap:9px;cursor:pointer;flex:1;font-weight:500}
+  .rf-item input[type=checkbox]{width:16px;height:16px;margin-top:2px;accent-color:var(--gold);flex-shrink:0;cursor:pointer}
+
+  .ptable{width:100%;border-collapse:collapse;border:1px solid var(--line);border-radius:6px;overflow:hidden;font-size:12px;margin-top:10px}
+  .ptable th,.ptable td{padding:8px 10px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+  .ptable th{font-family:"IBM Plex Mono",monospace;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);background:var(--panel-2)}
+  .ptable td:first-child{font-family:"IBM Plex Mono",monospace;font-weight:600;white-space:nowrap}
+  .ptable tr.activeRow td{background:rgba(200,165,91,.10)}
+  .pv{font-family:"IBM Plex Mono",monospace;font-size:10px;font-weight:600;padding:2px 6px;border-radius:3px;white-space:nowrap}
+
+  .usage{margin-top:26px}
+  .usage ol{padding-left:20px;font-size:12.5px;color:#d7d4cb}
+  .usage li{margin-bottom:6px}
+  .usage li b{color:var(--gold)}
+
+  .refgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .refitem{border:1px solid var(--line);border-radius:5px;background:var(--panel);padding:9px 12px}
+  .refitem .rk{font-size:11px;color:var(--muted)}
+  .refitem .rv{font-family:"IBM Plex Mono",monospace;font-size:13px;font-weight:500;margin-top:2px}
+
+  footer{margin-top:30px;border-top:1px solid var(--line);padding-top:14px}
+  .disc{font-size:11px;color:var(--muted);line-height:1.7}
+  .disc b{color:var(--gold)}
+  .src{font-family:"IBM Plex Mono",monospace;font-size:10px;color:var(--gold-dim);margin-top:8px}
+
+  @media (max-width:720px){
+    .main{grid-template-columns:1fr}
+    .result{position:static}
+    .refgrid{grid-template-columns:1fr}
+    .page{padding:22px 18px}
+  }
+  @media print{
+    body{background:#fff;padding:0}
+    .page{box-shadow:none;border:none;width:100%}
+    @page{size:A4;margin:12mm}
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="eyebrow">Fundamentals &amp; Moat Checklist · 7-Module Bundle</div>
+  <h1>펀더멘털·해자 종합 체크리스트
+    <small>제럴드 로브, 필립 피셔, 모닝스타 해자 프레임워크, 피터 린치 등 투자 고전 6권의 정성적 점검 기준을 한 화면에 모았습니다. 각 항목은 체크할 때마다 그 의미를 문장으로 바로 설명합니다.</small>
+  </h1>
+  <div class="topmeta">
+    <span>판단 방식 = <b>정성적 O/X 체크리스트 + 1개 분류 진단</b></span>
+    <span>결과는 <b>점수가 아니라 검증할 가설</b>입니다</span>
+  </div>
+  <div class="warn"><b>주의:</b> 이 도구의 체크 항목은 사용자가 직접 판단해 입력하는 <b>정성적 평가</b>입니다. 재무 펀더멘털 점검(수익성·안정성·성장성)이나 밸류에이션 스크리너 같은 정량 도구와 반드시 함께 봐야 하며, 체크 개수 자체가 매수·매도 신호는 아닙니다.</div>
+
+  <!-- ============ MODULE 1: ELA (Gerald Loeb) ============ -->
+  <div class="modulehead">
+    <div class="eyebrow2">Module 1 · ELA Framework</div>
+    <h2 class="mtitle">ELA 방식 체크리스트</h2>
+    <div class="msub">제럴드 로브가 제시한 이익(Earnings)·유동성(Liquidity)·자산(Assets) 3대 조건입니다. 단 3개뿐이지만 각각이 종목 선정의 서로 다른 위험을 커버합니다.</div>
+  </div>
+  <div class="badge" style="margin-top:16px">
+    <div class="stage">충족 현황</div>
+    <div class="zoneName" id="m1_zoneName">계산 대기</div>
+    <div class="zoneSub" id="m1_zoneSub"></div>
+    <div class="conf" id="m1_conf"></div>
+  </div>
+  <div class="redflags" id="m1_list" style="margin-top:14px"></div>
+  <div class="actions">
+    <h3 id="m1_actHead">종합 판정</h3>
+    <div class="actionCard" id="m1_actionCard">
+      <span class="actverb" id="m1_actVerb"></span>
+      <div class="actSummary" id="m1_actSummary"></div>
+      <ul class="actList" id="m1_actList"></ul>
+    </div>
+  </div>
+
+  <!-- ============ MODULE 2: Fisher 15 ============ -->
+  <div class="modulehead">
+    <div class="eyebrow2">Module 2 · Fisher's 15 Points</div>
+    <h2 class="mtitle">경제적 해자 15포인트 체크리스트</h2>
+    <div class="msub">필립 피셔가 「위대한 기업에 투자하라」에서 제시한 성장주 선별 기준 15가지입니다. 항목이 많은 만큼, 전부 충족하는 기업은 드물다는 점을 감안하고 접근하세요.</div>
+  </div>
+  <div class="badge" style="margin-top:16px">
+    <div class="stage">충족 현황</div>
+    <div class="zoneName" id="m2_zoneName">계산 대기</div>
+    <div class="zoneSub" id="m2_zoneSub"></div>
+    <div class="conf" id="m2_conf"></div>
+  </div>
+  <div class="redflags" id="m2_list" style="margin-top:14px"></div>
+  <div class="actions">
+    <h3 id="m2_actHead">종합 판정</h3>
+    <div class="actionCard" id="m2_actionCard">
+      <span class="actverb" id="m2_actVerb"></span>
+      <div class="actSummary" id="m2_actSummary"></div>
+      <ul class="actList" id="m2_actList"></ul>
+    </div>
+  </div>
+
+  <!-- ============ MODULE 3: Moat 5-factor (Morningstar) ============ -->
+  <div class="modulehead">
+    <div class="eyebrow2">Module 3 · 5 Sources of Moat</div>
+    <h2 class="mtitle">경제적 해자 5지표 계량화</h2>
+    <div class="msub">모닝스타(헤더 브릴리언트)의 해자 분류 방식으로, 해자를 5가지 유형으로 나눠 어떤 근거로 경쟁우위가 존재하는지 구체적으로 짚어봅니다.</div>
+  </div>
+  <div class="badge" style="margin-top:16px">
+    <div class="stage">충족 현황</div>
+    <div class="zoneName" id="m3_zoneName">계산 대기</div>
+    <div class="zoneSub" id="m3_zoneSub"></div>
+    <div class="conf" id="m3_conf"></div>
+  </div>
+  <div class="redflags" id="m3_list" style="margin-top:14px"></div>
+  <div class="actions">
+    <h3 id="m3_actHead">종합 판정</h3>
+    <div class="actionCard" id="m3_actionCard">
+      <span class="actverb" id="m3_actVerb"></span>
+      <div class="actSummary" id="m3_actSummary"></div>
+      <ul class="actList" id="m3_actList"></ul>
+    </div>
+  </div>
+
+  <!-- ============ MODULE 4: 흑자부도 징후 (Red flag, negative polarity) ============ -->
+  <div class="modulehead">
+    <div class="eyebrow2">Module 4 · Bankruptcy Warning Signs</div>
+    <h2 class="mtitle">흑자부도 징후 스크리너</h2>
+    <div class="msub">이 모듈은 다른 모듈과 반대로 <b>체크할수록 위험 신호</b>입니다. 회계상 이익이 있어도 현금이 마르는 '흑자부도'의 전형적 전조 6가지를 점검합니다.</div>
+  </div>
+  <div class="badge" style="margin-top:16px">
+    <div class="stage">위험 신호 점등 현황</div>
+    <div class="zoneName" id="m4_zoneName">계산 대기</div>
+    <div class="zoneSub" id="m4_zoneSub"></div>
+    <div class="conf" id="m4_conf"></div>
+  </div>
+  <div class="redflags" id="m4_list" style="margin-top:14px"></div>
+  <div class="actions">
+    <h3 id="m4_actHead">종합 판정</h3>
+    <div class="actionCard" id="m4_actionCard">
+      <span class="actverb" id="m4_actVerb"></span>
+      <div class="actSummary" id="m4_actSummary"></div>
+      <ul class="actList" id="m4_actList"></ul>
+    </div>
+  </div>
+
+  <!-- ============ MODULE 5: 자사주매입·소각 진정성 ============ -->
+  <div class="modulehead">
+    <div class="eyebrow2">Module 5 · Buyback Integrity</div>
+    <h2 class="mtitle">자사주매입·소각 진정성 체크리스트</h2>
+    <div class="msub">자사주매입 발표 자체보다, 그것이 <b>실질적인 주주환원</b>인지 <b>형식적인 이벤트</b>인지를 4가지 기준으로 구분합니다.</div>
+  </div>
+  <div class="badge" style="margin-top:16px">
+    <div class="stage">충족 현황</div>
+    <div class="zoneName" id="m5_zoneName">계산 대기</div>
+    <div class="zoneSub" id="m5_zoneSub"></div>
+    <div class="conf" id="m5_conf"></div>
+  </div>
+  <div class="redflags" id="m5_list" style="margin-top:14px"></div>
+  <div class="actions">
+    <h3 id="m5_actHead">종합 판정</h3>
+    <div class="actionCard" id="m5_actionCard">
+      <span class="actverb" id="m5_actVerb"></span>
+      <div class="actSummary" id="m5_actSummary"></div>
+      <ul class="actList" id="m5_actList"></ul>
+    </div>
+  </div>
+
+  <!-- ============ MODULE 6: 인플레이션 가격전가력 ============ -->
+  <div class="modulehead">
+    <div class="eyebrow2">Module 6 · Pricing Power</div>
+    <h2 class="mtitle">인플레이션 가격전가력 체크리스트</h2>
+    <div class="msub">원가 상승기에 그 부담을 판매 가격에 넘길 수 있는 힘(가격결정력)이 있는지 3가지 기준으로 점검합니다.</div>
+  </div>
+  <div class="badge" style="margin-top:16px">
+    <div class="stage">충족 현황</div>
+    <div class="zoneName" id="m6_zoneName">계산 대기</div>
+    <div class="zoneSub" id="m6_zoneSub"></div>
+    <div class="conf" id="m6_conf"></div>
+  </div>
+  <div class="redflags" id="m6_list" style="margin-top:14px"></div>
+  <div class="actions">
+    <h3 id="m6_actHead">종합 판정</h3>
+    <div class="actionCard" id="m6_actionCard">
+      <span class="actverb" id="m6_actVerb"></span>
+      <div class="actSummary" id="m6_actSummary"></div>
+      <ul class="actList" id="m6_actList"></ul>
+    </div>
+  </div>
+
+  <!-- ============ MODULE 7: Peter Lynch 6분류 (classifier) ============ -->
+  <div class="modulehead">
+    <div class="eyebrow2">Module 7 · Classification, Not Scoring</div>
+    <h2 class="mtitle">피터 린치 6분류 진단기</h2>
+    <div class="msub">이 모듈은 O/X 체크리스트가 아니라 <b>분류 진단</b>입니다. 좋고 나쁨을 점수화하지 않고, 5개 질문에 답하면 린치가 제시한 6가지 유형 중 어디에 가장 가까운지 보여줍니다. 유형마다 주목해야 할 리스크와 점검 포인트가 다릅니다.</div>
+  </div>
+
+  <div class="main">
+    <div class="inputs">
+      <h3>진단 질문</h3>
+      <div class="field">
+        <label>최근 3~5년 연평균 매출액 또는 EPS 성장률</label>
+        <select id="m7_q1">
+          <option value="low">5% 미만</option>
+          <option value="mid" selected>5~12%</option>
+          <option value="fast">12~20%</option>
+          <option value="veryfast">20% 초과</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>실적이 경기(금리, 원자재가, 설비투자 등)에 따라 큰 폭으로 출렁이는 업종인가</label>
+        <select id="m7_q2"><option value="no" selected>아니오</option><option value="yes">예</option></select>
+      </div>
+      <div class="field">
+        <label>최근 적자·부진에서 벗어나 뚜렷하게 실적이 개선되고 있는가 (턴어라운드 신호)</label>
+        <select id="m7_q3"><option value="no" selected>아니오</option><option value="yes">예</option></select>
+      </div>
+      <div class="field">
+        <label>배당을 꾸준히 지급하며 주가 변동이 상대적으로 작은가</label>
+        <select id="m7_q4"><option value="no" selected>아니오</option><option value="yes">예</option></select>
+      </div>
+      <div class="field">
+        <label>부동산·특허·지분·이월결손금 등 재무제표에 온전히 드러나지 않는 숨은 자산가치가 있는가</label>
+        <select id="m7_q5"><option value="no" selected>아니오</option><option value="yes">예</option></select>
+        <div class="hint">힌트: 턴어라운드(질문3) 신호가 있으면 <b>그것을 최우선</b>으로 분류합니다.</div>
+      </div>
+    </div>
+    <div class="result">
+      <div class="badge" style="margin-top:0">
+        <div class="stage">진단 결과</div>
+        <div class="zoneName" id="m7_zoneName">계산 대기</div>
+        <div class="zoneSub" id="m7_zoneSub"></div>
+        <div class="conf" id="m7_conf"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="actions">
+    <h3 id="m7_actHead">유형 설명</h3>
+    <div class="actionCard" id="m7_actionCard">
+      <span class="actverb" id="m7_actVerb"></span>
+      <div class="actSummary" id="m7_actSummary"></div>
+      <ul class="actList" id="m7_actList"></ul>
+    </div>
+  </div>
+
+  <table class="ptable">
+    <thead><tr><th>유형</th><th>핵심 특징</th><th>구분</th></tr></thead>
+    <tbody id="m7_ptbody"></tbody>
+  </table>
+
+  <!-- USAGE (shared) -->
+  <div class="usage">
+    <h3>사용 방법 (공통)</h3>
+    <div class="usagenote" style="font-size:12px;color:#8a93a6;margin-bottom:10px;line-height:1.7">입력값은 <b style="color:#c8a55b">저장되지 않습니다</b>. 새로고침하거나 창을 닫으면 초기화되니, 남겨야 할 결과는 화면을 캡처하거나 따로 기록해두세요.</div>
+    <ol>
+      <li><b>각 항목은 공시·사업보고서·IR 자료로 직접 확인한 뒤 체크하세요.</b> 막연한 인상이 아니라 근거를 찾을 수 있는 항목만 체크하는 것이 이 도구의 취지에 맞습니다.</li>
+      <li><b>Module 4(흑자부도 징후)만 반대 방향입니다.</b> 다른 모듈은 체크할수록 긍정적이지만, 이 모듈은 체크할수록 위험 신호가 늘어나는 것입니다.</li>
+      <li><b>체크 개수(충족률)는 점수가 아니라 대화의 시작점입니다.</b> 몇 개를 충족했는지보다, 어떤 항목이 미충족인지와 그 이유가 더 중요한 정보입니다.</li>
+      <li><b>Module 7(피터 린치 분류)은 체크리스트가 아니라 분류입니다.</b> 유형이 바뀌면 점검해야 할 리스크 자체가 달라지므로, 분기마다 재진단해보는 것을 권장합니다.</li>
+      <li><b>이 7개 모듈은 모두 정성적 판단 도구입니다.</b> 반드시 이 폴더의 재무 펀더멘털 점검, 밸류에이션 스크리너 등 정량 도구와 함께 교차 검증하세요.</li>
+    </ol>
+  </div>
+
+  <footer>
+    <div class="disc">
+      <b>본 콘텐츠는 투자 추천이 아닙니다.</b> 이 체크리스트들은 사용자가 직접 입력한 정성적 판단을 구조화해 보여줄 뿐이며, "저평가·고평가" 판단이나 매수·매도 신호를 제시하지 않습니다. 모든 결과는 <b>검증할 가설</b>이며, 최종 투자 판단은 본인의 재정 상황과 위험 성향에 따라 스스로 내려야 합니다.
+    </div>
+    <div class="src">근거 자료: Gerald Loeb 「The Battle for Investment Survival」 · Philip Fisher 「Common Stocks and Uncommon Profits」(#?) · Morningstar/Heather Brilliant 「Why Moats Matter」 · Peter Lynch 「One Up on Wall Street」</div>
+  </footer>
+
+</div>
+
+<script>
+  function getVar(name){ return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
+
+  function bandFor(frac, bands){
+    for(const b of bands){ if(frac <= b.max + 1e-9) return b; }
+    return bands[bands.length-1];
+  }
+
+  function renderChecklistModule(cfg){
+    const listEl = document.getElementById(cfg.prefix+'_list');
+    listEl.innerHTML = cfg.items.map((it,i)=>`
+      <div class="rf-item">
+        <div class="rf-top">
+          <label>
+            <input type="checkbox" id="${cfg.prefix}_c${i}">
+            <span>${i+1}. ${it.text}</span>
+          </label>
+          <span class="rf-flag" id="${cfg.prefix}_f${i}"></span>
+        </div>
+        <div class="rf-explain" id="${cfg.prefix}_e${i}"></div>
+      </div>`).join('');
+
+    function update(){
+      let checked = 0;
+      cfg.items.forEach((it,i)=>{
+        const cb = document.getElementById(cfg.prefix+'_c'+i);
+        const on = cb.checked;
+        if(on) checked++;
+        const flagEl = document.getElementById(cfg.prefix+'_f'+i);
+        const explainEl = document.getElementById(cfg.prefix+'_e'+i);
+        let flagCol, flagText;
+        if(cfg.polarity === 'negative'){
+          flagCol = on ? getVar('--exit') : getVar('--buy');
+          flagText = on ? '위험 점등' : '정상';
+        } else {
+          flagCol = on ? getVar('--buy') : getVar('--muted');
+          flagText = on ? '충족' : '미충족';
+        }
+        flagEl.style.background = flagCol; flagEl.style.color = '#0e1119';
+        flagEl.textContent = flagText;
+        explainEl.innerHTML = on ? it.yes : it.no;
+      });
+      const total = cfg.items.length;
+      const frac = checked/total;
+      const band = bandFor(frac, cfg.bands);
+      document.getElementById(cfg.prefix+'_zoneName').textContent = checked+' / '+total+' 충족 — '+band.name;
+      document.getElementById(cfg.prefix+'_zoneSub').textContent = band.sub;
+      document.getElementById(cfg.prefix+'_conf').textContent = `충족 ${checked}개 / 전체 ${total}개 (${(frac*100).toFixed(0)}%)`;
+      const card = document.getElementById(cfg.prefix+'_actionCard');
+      const col = getVar(band.color);
+      card.style.borderLeftColor = col;
+      const v = document.getElementById(cfg.prefix+'_actVerb');
+      v.textContent = band.verb; v.style.background = col; v.style.color = '#0e1119';
+      document.getElementById(cfg.prefix+'_actHead').textContent = '종합 판정 — '+band.name;
+      document.getElementById(cfg.prefix+'_actSummary').innerHTML = band.summary;
+      document.getElementById(cfg.prefix+'_actList').innerHTML = band.acts.map(a=>'<li>'+a+'</li>').join('');
+    }
+
+    cfg.items.forEach((it,i)=>{
+      document.getElementById(cfg.prefix+'_c'+i).addEventListener('change', update);
+    });
+    update();
+  }
+
+  // ===== MODULE 1: ELA (Gerald Loeb) =====
+  const M1_ITEMS = [
+    {text:"이익이 성장 가속도를 보이며 시장보다 먼저 신고가를 경신하고 있는가 (수익성 · Earnings)",
+      yes:"이익 모멘텀이 강하고 주가가 시장을 선행해 신고가를 내고 있습니다. 로브는 이런 흐름을 진짜 주도주의 조건으로 봤습니다.",
+      no:"이익 가속도나 신고가 경신이 뚜렷하지 않습니다. 로브 기준에서는 아직 확신을 가질 근거가 부족한 단계입니다."},
+    {text:"거래대금이 충분해 필요할 때 손절매를 포함해 신속하게 매매할 수 있는가 (유동성 · Liquidity)",
+      yes:"유동성이 충분하면 손절 원칙을 실제로 실행할 수 있습니다. 로브는 유동성을 '가장 큰 보호막'이라고 표현했습니다.",
+      no:"거래량이 적으면 원하는 시점에 팔지 못해 손실이 커질 위험이 있습니다. 포지션 크기를 줄이거나 편입을 재고하세요."},
+    {text:"경영진이 유능하고 자산이 장부가가 아니라 실질적 가치를 만들어내고 있는가 (자산 · Assets)",
+      yes:"경영진의 자본배분 능력이 확인되면, 이익이 일시적으로 흔들려도 회복탄력성을 기대할 수 있습니다.",
+      no:"경영진 역량이 불확실하거나 자산이 장부상으로만 존재한다면, 위기 상황에서 회복력이 떨어질 수 있습니다."}
+  ];
+  const M1_BANDS = [
+    {max:0.25, name:"ELA 기준 미충족", sub:"3개 조건 중 충족 항목 없음", color:"var(--exit)", verb:"근거 부족",
+      summary:"제럴드 로브의 이익·유동성·자산 3대 조건 중 <b>충족된 항목이 없습니다.</b> 이 종목을 편입할 근거가 아직 약한 단계입니다.",
+      acts:["3개 조건 중 어느 것이라도 충족되는지 다음 분기에 재점검하세요.","지금은 관찰 리스트에 두는 것을 고려해보세요."]},
+    {max:0.5, name:"일부 충족", sub:"1개 조건만 확인됨", color:"var(--sell)", verb:"부분 충족",
+      summary:"3개 조건 중 <b>1개만 충족</b>되었습니다. 나머지 조건이 보완되는지 지켜볼 필요가 있습니다.",
+      acts:["충족되지 않은 항목의 상세 설명을 참고해 구체적으로 무엇이 부족한지 확인하세요.","유동성 조건이 미충족이라면 포지션 규모를 보수적으로 가져가세요."]},
+    {max:0.75, name:"대부분 충족", sub:"2개 조건 확인, 양호", color:"var(--hold)", verb:"양호",
+      summary:"3개 조건 중 <b>2개가 충족</b>되었습니다. 로브의 기준에서 상당 부분 부합하는 상태입니다.",
+      acts:["미충족 1개 항목이 무엇인지 확인하고, 그 리스크를 감내할 수 있는지 판단하세요.","다음 분기에 나머지 조건도 충족되는지 재확인하세요."]},
+    {max:1.01, name:"전 항목 충족", sub:"ELA 기준 모두 통과", color:"var(--buy)", verb:"기준 통과",
+      summary:"이익·유동성·자산 <b>3개 조건이 모두 충족</b>되었습니다. 로브의 프레임워크상 가장 강한 후보군에 해당합니다.",
+      acts:["다만 이는 검증할 가설이지 매수 신호가 아닙니다. 다른 모듈(해자, 재무 펀더멘털)과 함께 교차 검증하세요.","조건 충족 상태가 다음 분기에도 유지되는지 지속적으로 재점검하세요."]}
+  ];
+
+  // ===== MODULE 2: Fisher's 15 Points =====
+  const M2_ITEMS = [
+    {text:"향후 몇 년간 매출을 크게 늘릴 수 있는 시장 잠재력을 가진 제품·서비스가 있는가",
+      yes:"시장 잠재력이 충분하면 현재의 성장이 단기 이벤트가 아니라 장기 추세일 가능성이 높습니다.",
+      no:"시장 잠재력이 제한적이라면, 현재 성장세가 곧 정체될 위험을 염두에 둬야 합니다."},
+    {text:"현재 주력 제품군이 성숙기에 접어들었을 때를 대비해 신제품·신기술을 개발할 의지와 능력이 있는가",
+      yes:"차기 성장동력을 준비하는 조직이라면, 현재 제품의 수명이 다해도 성장이 이어질 가능성이 있습니다.",
+      no:"차기 성장동력이 보이지 않는다면, 현재 제품군이 정체되는 순간 회사 전체 성장도 멈출 위험이 있습니다."},
+    {text:"회사 규모 대비 연구개발(R&D) 투자가 효율적으로 집행되고 있는가",
+      yes:"R&D가 매출·특허 등 실질 성과로 이어진다면 기술 경쟁력이 지속될 가능성이 높습니다.",
+      no:"R&D 투자 대비 성과가 불분명하다면, 그 비용이 실제 경쟁력으로 전환되고 있는지 의문입니다."},
+    {text:"평균 수준 이상의 영업(판매) 조직을 갖추고 있는가",
+      yes:"우수한 영업망은 신제품 출시나 가격 인상 시에도 매출을 방어하는 힘이 됩니다.",
+      no:"영업력이 평균 이하라면 아무리 좋은 제품도 시장 점유율 확보가 더딜 수 있습니다."},
+    {text:"영업이익률이 업종 내에서 충분히 양호한 수준인가",
+      yes:"높은 영업이익률은 가격결정력이나 원가우위 같은 구조적 경쟁력을 시사합니다.",
+      no:"영업이익률이 낮다면 경쟁이 치열하거나 원가구조가 불리한 업종일 가능성이 있습니다."},
+    {text:"영업이익률을 유지·개선하기 위한 구체적인 노력이 확인되는가",
+      yes:"이익률 방어를 위한 구체적 실행(원가절감, 믹스 개선 등)이 있다면 마진의 지속가능성이 높아집니다.",
+      no:"이익률 개선 노력이 뚜렷하지 않다면, 향후 마진이 경쟁 압력에 그대로 노출될 수 있습니다."},
+    {text:"노사관계가 우수한가 (이직률, 파업 이력 등)",
+      yes:"우수한 노사관계는 숙련 인력 유지와 생산성 안정에 기여합니다.",
+      no:"노사관계가 불안정하면 파업, 이직 등으로 생산·품질에 예상치 못한 차질이 생길 수 있습니다."},
+    {text:"임원들 간의 관계가 원만한가",
+      yes:"임원진 간 협업이 원활하면 의사결정 속도와 실행력이 높아집니다.",
+      no:"임원진 내 갈등이 있다면 전략 실행이 지연되거나 조직이 분열될 위험이 있습니다."},
+    {text:"경영진의 저변(2선, 3선 리더십)이 충분히 두터운가",
+      yes:"리더십 층이 두터우면 핵심 경영진 이탈에도 회사가 흔들리지 않을 가능성이 높습니다.",
+      no:"리더십이 소수에 집중되어 있다면, 핵심 인물 공백 시 경영 공백 리스크가 큽니다."},
+    {text:"원가분석과 관리회계 능력이 우수한가",
+      yes:"정교한 원가관리는 가격 결정과 수익성 방어에 실질적으로 기여합니다.",
+      no:"원가분석 역량이 약하면 원자재 가격 변동기에 마진이 빠르게 훼손될 수 있습니다."},
+    {text:"업종 내에서 경쟁사가 쉽게 따라할 수 없는 특유의 강점(유통망, 특허, 입지 등)이 있는가",
+      yes:"복제하기 어려운 강점은 장기적인 초과수익의 근거(경제적 해자)가 될 수 있습니다.",
+      no:"뚜렷한 진입장벽이 없다면 경쟁사의 추격으로 마진이 잠식될 위험이 있습니다."},
+    {text:"이익에 대한 단기·장기 전망이 밝은가",
+      yes:"단기·장기 이익 전망이 모두 긍정적이라면 현재 밸류에이션 부담을 성장으로 상쇄할 여지가 있습니다.",
+      no:"이익 전망이 어둡다면 현재 주가 수준이 정당화되기 어려울 수 있습니다."},
+    {text:"가까운 장래에 대규모 증자로 기존 주주 지분이 희석될 가능성이 낮은가",
+      yes:"증자 가능성이 낮다면 향후 주당 이익·지분가치가 희석될 위험이 작습니다.",
+      no:"대규모 증자 가능성이 있다면, 향후 신주 발행으로 기존 주주의 지분가치가 희석될 수 있습니다."},
+    {text:"경영진이 좋을 때나 나쁠 때나 주주에게 솔직하게 소통하는가",
+      yes:"실적이 나쁠 때도 솔직하게 설명하는 경영진은 신뢰할 수 있는 정보 채널을 제공합니다.",
+      no:"실적이 나쁠 때 침묵하거나 책임을 회피한다면, 공시·IR 내용의 신뢰도를 낮춰 볼 필요가 있습니다."},
+    {text:"경영진의 진실성(도덕성)이 의심할 여지 없이 확인되는가",
+      yes:"경영진의 진실성이 확인되면 재무제표와 공시 내용에 대한 기본적인 신뢰를 가질 수 있습니다.",
+      no:"경영진의 도덕성에 의문이 있다면, 다른 모든 항목이 좋아 보여도 근본적인 리스크로 남습니다."}
+  ];
+  const M2_BANDS = [
+    {max:0.25, name:"15포인트 대부분 미충족", sub:"정성적 근거 부족", color:"var(--exit)", verb:"근거 부족",
+      summary:"필립 피셔의 15가지 기준 중 충족 항목이 <b>매우 적습니다.</b> 성장주로서의 정성적 근거가 아직 확인되지 않은 단계입니다.",
+      acts:["충족되지 않은 항목들의 상세 설명을 훑어보고, 그중 가장 치명적인 항목(경영진 진실성 등)이 있는지 우선 확인하세요.","이 프레임워크는 정성적 판단이므로, 재무 펀더멘털 점검(정량) 결과와 함께 봐야 합니다."]},
+    {max:0.5, name:"절반 이하 충족", sub:"일부 조건만 확인", color:"var(--sell)", verb:"부분 충족",
+      summary:"15개 항목 중 <b>일부만 충족</b>되었습니다. 피셔가 강조한 성장주 조건 중 상당수가 아직 확인되지 않았습니다.",
+      acts:["미충족 항목 중 경영진 진실성·경쟁우위(11번) 관련 항목은 특히 비중 있게 재검토하세요.","업종 특성상 해당되지 않는 항목이 있다면 그 이유를 별도로 기록해두세요."]},
+    {max:0.75, name:"절반 이상 충족", sub:"양호한 수준", color:"var(--hold)", verb:"양호",
+      summary:"15개 항목 중 <b>과반이 충족</b>되었습니다. 피셔 기준에서 성장주로서의 정성적 조건을 상당 부분 갖췄습니다.",
+      acts:["미충족 항목이 무엇인지 확인하고, 그것이 구조적 결함인지 일시적 상황인지 구분하세요.","경제적 해자(Module 3의 5지표)와 교차 검증해 결론을 보강하세요."]},
+    {max:1.01, name:"대부분·전부 충족", sub:"우량 성장주 조건 부합", color:"var(--buy)", verb:"기준 부합",
+      summary:"15개 항목 중 <b>대부분 또는 전부가 충족</b>되었습니다. 피셔가 정의한 우량 성장주의 정성적 조건에 폭넓게 부합합니다.",
+      acts:["이 결과는 정성적 판단이라는 한계가 있습니다. 재무 펀더멘털(정량) 결과와 반드시 함께 확인하세요.","경영진 진실성 항목은 시간이 지나며 재확인이 필요하니 주기적으로 재점검하세요."]}
+  ];
+
+  // ===== MODULE 3: 5 Sources of Moat (Morningstar) =====
+  const M3_ITEMS = [
+    {text:"무형자산 — 브랜드력, 특허, 정부 라이선스 등 경쟁사가 쉽게 복제할 수 없는 가치가 있는가",
+      yes:"강력한 브랜드나 특허·라이선스가 있다면, 경쟁사가 동일한 가격에 동일한 신뢰를 얻기 어렵습니다.",
+      no:"뚜렷한 무형자산이 없다면 제품 차별화가 가격 경쟁에 취약할 수 있습니다."},
+    {text:"전환비용 — 고객이 다른 제품·서비스로 바꾸는 데 시간·비용·불편이 커서 이탈하기 어려운가",
+      yes:"전환비용이 높으면 고객 이탈률이 낮고, 가격 인상 여력도 상대적으로 큽니다.",
+      no:"전환비용이 낮다면 고객이 쉽게 경쟁사로 옮겨갈 수 있어 가격 결정력이 제한적입니다."},
+    {text:"네트워크 효과 — 사용자가 늘어날수록 기존 사용자에게도 가치가 커지는 구조인가",
+      yes:"네트워크 효과가 있다면 선두 지위가 시간이 지날수록 스스로 강화되는 구조를 가질 수 있습니다.",
+      no:"네트워크 효과가 없다면 사용자 수 증가가 경쟁우위로 자연스럽게 이어지지 않습니다."},
+    {text:"원가우위 — 규모의 경제·독점적 자원·공정기술 등으로 경쟁사보다 구조적으로 낮은 원가를 유지하는가",
+      yes:"구조적 원가우위가 있다면 가격전쟁 상황에서도 경쟁사보다 오래 버틸 수 있습니다.",
+      no:"원가우위가 없다면 경쟁사와의 가격 경쟁에서 마진이 먼저 훼손될 위험이 있습니다."},
+    {text:"효율적 규모 — 시장 규모가 제한적이어서 소수의 기업만 경제성 있게 운영할 수 있는 구조인가",
+      yes:"시장이 소수만 수용 가능한 규모라면, 신규 진입자가 들어와도 수익성을 내기 어려워 기존 사업자가 보호받습니다.",
+      no:"시장이 다수의 사업자를 수용할 만큼 크다면, 신규 진입 압력이 상시적으로 존재할 수 있습니다."}
+  ];
+  const M3_BANDS = [
+    {max:0.1, name:"해자 없음", sub:"경쟁우위 근거 미확인", color:"var(--exit)", verb:"해자 미확인",
+      summary:"5가지 해자 유형 중 <b>확인된 항목이 없습니다.</b> 구조적 경쟁우위 없이 사업을 영위하고 있을 가능성이 있습니다.",
+      acts:["가격 경쟁이나 신규 진입자에 얼마나 취약한지 별도로 점검하세요.","해자가 없는 업종이라면 원가효율성·실행력 등 다른 경쟁요인을 확인하세요."]},
+    {max:0.3, name:"약한 해자", sub:"1개 유형만 확인", color:"var(--sell)", verb:"약한 해자",
+      summary:"5가지 유형 중 <b>1개만 확인</b>되었습니다. 제한적이지만 어느 정도의 경쟁우위 근거는 있습니다.",
+      acts:["확인된 해자 유형이 얼마나 견고한지(복제 난이도) 구체적으로 따져보세요.","나머지 유형이 향후에도 형성될 가능성이 있는지 사업 구조를 재검토하세요."]},
+    {max:0.7, name:"중간 수준 해자", sub:"2~3개 유형 확인", color:"var(--hold)", verb:"보통 해자",
+      summary:"5가지 유형 중 <b>2~3개가 확인</b>되었습니다. 복수의 근거가 있는 만큼 상대적으로 견고한 경쟁우위일 가능성이 있습니다.",
+      acts:["확인된 해자들이 서로 보완적인지(예: 브랜드+전환비용) 확인하면 지속가능성 판단에 도움이 됩니다.","해자의 강도가 시간이 지나며 약화되고 있지는 않은지 최근 시장점유율 추이로 재확인하세요."]},
+    {max:1.01, name:"강력한 해자", sub:"4~5개 유형 확인", color:"var(--buy)", verb:"강한 해자",
+      summary:"5가지 유형 중 <b>대부분 또는 전부가 확인</b>되었습니다. 여러 근거가 중첩된 강력한 경제적 해자를 가지고 있을 가능성이 있습니다.",
+      acts:["강력한 해자라도 영구적이지 않습니다. 기술 변화나 규제로 해자가 훼손될 가능성을 주기적으로 재점검하세요.","해자의 강도에 걸맞은 밸류에이션인지 밸류에이션 스크리너로 교차 확인하세요."]}
+  ];
+
+  // ===== MODULE 4: 흑자부도 징후 (negative polarity) =====
+  const M4_ITEMS = [
+    {text:"최근 2개 분기 이상 영업활동현금흐름이 마이너스인가",
+      yes:"영업활동현금흐름이 연속으로 마이너스라면, 회계상 이익이 있어도 실제 현금은 유출되고 있다는 뜻입니다. 흑자부도의 가장 전형적인 전조 신호입니다.",
+      no:"영업활동현금흐름이 안정적으로 플러스를 유지하고 있어 이 항목에서는 위험 신호가 없습니다."},
+    {text:"매출 증가율보다 매출채권 증가율이 더 빠른가 (매출 인식의 질 의심)",
+      yes:"매출채권이 매출보다 빠르게 늘고 있다면, 실제 현금으로 회수되지 않는 매출(밀어내기 등)이 섞여 있을 가능성이 있습니다.",
+      no:"매출채권 증가율이 매출 증가율을 넘지 않아, 매출의 현금화 측면에서는 특이사항이 없습니다."},
+    {text:"재고자산이 매출 대비 비정상적으로 급증했는가",
+      yes:"재고가 매출보다 훨씬 빠르게 쌓이고 있다면, 수요 둔화나 재고 부실화(향후 손상차손) 위험을 시사할 수 있습니다.",
+      no:"재고자산 증가가 매출 증가와 대체로 균형을 이루고 있어 이 항목은 정상 범위입니다."},
+    {text:"특수관계자와의 대규모 거래(자금대여, 매입·매출 등)가 있는가",
+      yes:"특수관계자 거래 규모가 크다면, 그 거래가 정상적인 시장 조건으로 이루어졌는지, 자금이 실질적으로 어디로 흘러가는지 확인이 필요합니다.",
+      no:"특수관계자 거래가 미미하거나 없어, 이 경로로 인한 자금 유출 우려는 낮습니다."},
+    {text:"최근 감사의견이 '적정' 외의 의견(한정·부적정·의견거절)을 받은 적이 있는가",
+      yes:"적정 외 감사의견은 재무제표 자체의 신뢰성에 감사인이 문제를 제기했다는 뜻으로, 매우 중대한 경고 신호입니다.",
+      no:"최근 감사의견이 적정으로, 재무제표 신뢰성 측면에서는 특이사항이 없습니다."},
+    {text:"최대주주 지분에 담보설정이 있거나 잦은 지분 매각이 있는가",
+      yes:"최대주주 지분 담보나 빈번한 매도는 최대주주 개인 또는 회사의 자금 사정이 어려울 수 있다는 신호로 해석될 여지가 있습니다.",
+      no:"최대주주 지분 관련 특이사항이 확인되지 않아, 이 항목에서는 위험 신호가 없습니다."}
+  ];
+  const M4_BANDS = [
+    {max:0.0833, name:"위험 신호 없음", sub:"확인된 위험 신호 없음", color:"var(--buy)", verb:"양호",
+      summary:"6개 흑자부도 징후 중 <b>해당하는 항목이 없습니다.</b> 현재 확인 가능한 정보 범위에서는 특이 위험 신호가 없습니다.",
+      acts:["이 체크리스트는 사후적 신호 중심입니다. 안정적이어도 정기적으로(분기별) 재점검하세요.","공시로 확인되지 않는 부분(경영진 사정 등)은 이 체크리스트만으로 판단하지 마세요."]},
+    {max:0.25, name:"위험 신호 1개", sub:"참고 수준, 원인 확인 권장", color:"var(--wait)", verb:"주의 관찰",
+      summary:"6개 항목 중 <b>1개가 해당</b>합니다. 단독으로는 심각한 신호가 아닐 수 있지만, 원인을 확인해둘 필요가 있습니다.",
+      acts:["해당 항목의 상세 설명을 참고해 구체적인 원인(일시적 vs 구조적)을 확인하세요.","다음 분기 공시에서 이 항목이 개선되는지 추적하세요."]},
+    {max:0.5833, name:"복수 위험 신호", sub:"2~3개 동시 점등, 구조적 위험 점검 필요", color:"var(--sell)", verb:"점검 필요",
+      summary:"6개 항목 중 <b>2~3개가 동시에 해당</b>합니다. 개별적으로는 설명 가능해도, 복수 신호가 겹치면 구조적 문제일 가능성을 배제할 수 없습니다.",
+      acts:["해당하는 모든 항목의 상세 설명을 함께 읽고, 서로 연결된 원인(예: 현금흐름 악화 + 재고 급증)은 아닌지 확인하세요.","이 결과만으로 결론 내리지 말고, 재무 펀더멘털 점검(정량) 결과와 반드시 교차 확인하세요."]},
+    {max:1.01, name:"다수 위험 신호", sub:"4개 이상 점등, 배당컷·부실 위험 재검토 필요", color:"var(--exit)", verb:"고위험",
+      summary:"6개 항목 중 <b>4개 이상이 해당</b>합니다. 흑자부도의 전형적 전조 패턴에 다수 부합하는 상태로, 매우 신중한 재검토가 필요합니다.",
+      acts:["감사의견·특수관계자 거래처럼 중대한 항목이 포함되어 있다면 특히 비중 있게 확인하세요.","이 정도로 신호가 겹친다면 포지션 규모 자체를 재검토하는 것을 고려해보세요(투자 여부는 본인 판단)."]}
+  ];
+
+  // ===== MODULE 5: 자사주매입·소각 진정성 =====
+  const M5_ITEMS = [
+    {text:"매입한 자사주를 실제로 소각했는가 (매입만 하고 보유 중이면 향후 재매도 물량 부담)",
+      yes:"실제 소각까지 이어졌다면 발행주식수가 영구히 줄어, 주주가치 환원 효과가 확정적입니다.",
+      no:"매입만 하고 소각하지 않았다면, 그 자사주가 향후 스톡옵션 행사나 재매도로 다시 시장에 나올 잠재적 물량 부담으로 남습니다."},
+    {text:"매입 규모가 스톡옵션 행사 등으로 인한 신규 발행분을 상쇄하는 수준 이상인가",
+      yes:"신규 발행분을 상쇄하고도 남는 규모라면, 실질적으로 발행주식수가 순감소해 진짜 주주환원 효과가 있습니다.",
+      no:"매입 규모가 신규 발행분보다 작다면, 겉으로는 자사주매입을 해도 실질 발행주식수는 오히려 늘어날 수 있습니다."},
+    {text:"자사주매입이 특정 시점의 일회성 이벤트가 아니라 여러 해에 걸쳐 일관되게 있었는가",
+      yes:"여러 해에 걸친 일관된 매입은 주가 부양성 이벤트가 아니라 자본배분 정책으로 자리잡았을 가능성을 시사합니다.",
+      no:"일회성 매입이라면, 주가 부양이나 특정 이벤트 대응 목적일 가능성도 함께 고려해야 합니다."},
+    {text:"배당과 자사주매입을 합친 총주주환원 규모가 잉여현금흐름 대비 무리하지 않은 수준인가",
+      yes:"총주주환원이 잉여현금흐름 범위 내에서 이루어지고 있어, 재무 건전성을 해치지 않는 지속가능한 환원으로 볼 수 있습니다.",
+      no:"총주주환원이 잉여현금흐름을 초과한다면, 차입이나 보유 현금을 소진해 환원하고 있을 가능성이 있어 지속가능성에 의문이 남습니다."}
+  ];
+  const M5_BANDS = [
+    {max:0.125, name:"환원 진정성 낮음", sub:"충족 항목 없음", color:"var(--exit)", verb:"근거 부족",
+      summary:"4개 항목 중 <b>충족된 것이 없습니다.</b> 자사주매입이 실질적인 주주환원보다는 다른 목적(주가 부양 등)일 가능성을 함께 검토해야 합니다.",
+      acts:["매입 발표 시점과 주가·공시 이벤트의 관계를 살펴보세요.","소각 계획이 향후에 있는지 IR 자료나 공시를 통해 확인하세요."]},
+    {max:0.375, name:"부분적 진정성", sub:"1개 항목만 충족", color:"var(--sell)", verb:"부분 충족",
+      summary:"4개 항목 중 <b>1개만 충족</b>되었습니다. 형식적인 자사주매입에 그칠 가능성을 배제할 수 없습니다.",
+      acts:["미충족 항목 중 '소각 여부'가 포함된다면 특히 비중 있게 확인하세요.","향후 분기에 추가 소각이나 반복적 매입이 이어지는지 추적하세요."]},
+    {max:0.625, name:"양호한 수준", sub:"절반 충족", color:"var(--hold)", verb:"양호",
+      summary:"4개 항목 중 <b>절반이 충족</b>되었습니다. 어느 정도 실질적인 주주환원 근거가 있습니다.",
+      acts:["미충족 항목이 재무적 무리함(잉여현금흐름 초과)과 관련 있다면 지속가능성을 재확인하세요.","과거 수년간의 환원 이력을 함께 살펴보면 판단에 도움이 됩니다."]},
+    {max:1.01, name:"높은 진정성", sub:"대부분·전부 충족", color:"var(--buy)", verb:"진정성 높음",
+      summary:"4개 항목 중 <b>대부분 또는 전부가 충족</b>되었습니다. 형식적 이벤트가 아니라 일관되고 재무적으로 지속가능한 주주환원 정책일 가능성이 높습니다.",
+      acts:["이 흐름이 앞으로도 유지되는지 매 분기 공시로 재확인하세요.","환원 정책의 지속가능성을 재무 펀더멘털(안정성 축)과 함께 교차 검증하세요."]}
+  ];
+
+  // ===== MODULE 6: 인플레이션 가격전가력 =====
+  const M6_ITEMS = [
+    {text:"원가가 상승할 때 판매가격에 전가할 수 있는 가격결정력(대체재 부족, 브랜드력 등)이 있는가",
+      yes:"가격결정력이 있다면 원가 상승기에도 마진을 상대적으로 방어할 수 있습니다.",
+      no:"가격결정력이 약하다면 원가 상승분을 고스란히 마진 훼손으로 떠안을 가능성이 큽니다."},
+    {text:"과거 원자재 가격 급등기에 실제로 마진율을 방어한 이력이 확인되는가",
+      yes:"과거에 실제로 마진을 방어한 이력이 있다면, 이번에도 유사하게 대응할 가능성을 신뢰할 근거가 됩니다.",
+      no:"과거 급등기에 마진이 함께 훼손된 이력이 있다면, 이번 인플레이션 국면에서도 유사한 압박을 받을 가능성이 있습니다."},
+    {text:"장기계약·자동가격연동 조항 등으로 원가 상승분이 계약적으로 보전되는 구조인가",
+      yes:"가격연동 조항이 있다면 원가 상승이 계약적으로 자동 보전되어, 협상력에 의존하지 않고도 마진을 지킬 수 있습니다.",
+      no:"가격연동 장치가 없다면 매번 별도의 협상이나 가격 인상 결정을 거쳐야 해서 대응이 늦어질 수 있습니다."}
+  ];
+  const M6_BANDS = [
+    {max:0.25, name:"전가력 낮음", sub:"충족 항목 없음", color:"var(--exit)", verb:"취약",
+      summary:"3개 항목 중 <b>충족된 것이 없습니다.</b> 인플레이션 국면에서 원가 상승분을 가격에 전가하기 어려운 구조일 수 있습니다.",
+      acts:["최근 분기 원가율·매출총이익률 추이로 실제 마진 방어 여부를 재확인하세요.","원자재 비중이 높은 사업이라면 헤지나 장기계약 여부를 추가로 확인하세요."]},
+    {max:0.5, name:"부분적 전가력", sub:"1개 항목만 충족", color:"var(--sell)", verb:"부분적",
+      summary:"3개 항목 중 <b>1개만 충족</b>되었습니다. 제한적인 가격전가력을 가지고 있을 가능성이 있습니다.",
+      acts:["나머지 미충족 항목이 왜 안 되는지(계약구조, 경쟁강도 등) 원인을 확인하세요.","최근 분기 매출총이익률 변화로 실제 전가 여부를 교차 확인하세요."]},
+    {max:0.75, name:"양호한 전가력", sub:"2개 항목 충족", color:"var(--hold)", verb:"양호",
+      summary:"3개 항목 중 <b>2개가 충족</b>되었습니다. 상당한 가격전가력을 가지고 있을 가능성이 있습니다.",
+      acts:["미충족 항목이 무엇인지 확인해 남은 리스크를 파악하세요.","실제 최근 원가 상승기에 마진율이 방어됐는지 재무 데이터로 재확인하세요."]},
+    {max:1.01, name:"강한 전가력", sub:"3개 항목 모두 충족", color:"var(--buy)", verb:"전가력 우수",
+      summary:"3개 항목이 <b>모두 충족</b>되었습니다. 인플레이션 국면에서도 마진을 방어할 수 있는 구조적 힘을 갖췄을 가능성이 높습니다.",
+      acts:["이 강점이 계속 유지되는지, 원가 상승기마다 실제 마진율 데이터로 재검증하세요.","경쟁 구도 변화(신규 진입, 대체재 등)로 전가력이 약화될 가능성도 주기적으로 점검하세요."]}
+  ];
+
+  renderChecklistModule({prefix:'m1', items:M1_ITEMS, bands:M1_BANDS, polarity:'positive'});
+  renderChecklistModule({prefix:'m2', items:M2_ITEMS, bands:M2_BANDS, polarity:'positive'});
+  renderChecklistModule({prefix:'m3', items:M3_ITEMS, bands:M3_BANDS, polarity:'positive'});
+  renderChecklistModule({prefix:'m4', items:M4_ITEMS, bands:M4_BANDS, polarity:'negative'});
+  renderChecklistModule({prefix:'m5', items:M5_ITEMS, bands:M5_BANDS, polarity:'positive'});
+  renderChecklistModule({prefix:'m6', items:M6_ITEMS, bands:M6_BANDS, polarity:'positive'});
+
+  // ===== MODULE 7: Peter Lynch 6-category classifier =====
+  const LYNCH_CATS = {
+    fastgrow: {name:"고성장주", en:"Fast Grower", color:"var(--sell)",
+      tagline:"연 12~25%+ 의 빠른 이익 성장, 가장 큰 기회이자 가장 큰 리스크",
+      summary:"연평균 성장률이 12%를 넘고, 경기순환·턴어라운드·자산주 성격은 뚜렷하지 않은 <b>고성장주</b>로 분류됩니다. 린치는 이 유형에서 가장 큰 수익 기회를 봤지만, 성장 둔화 신호가 나타나는 순간 밸류에이션이 빠르게 재평가될 수 있다고 경고했습니다.",
+      acts:["성장률이 최근 분기에도 유지되는지 재무 펀더멘털 점검(성장성 축)으로 재확인하세요.",
+            "PEG(주가수익성장비율)를 참고하되, 손실 연도 기저효과가 있으면 신뢰도가 낮다는 점을 감안하세요.",
+            "성장 둔화의 첫 신호(매출 증가율 급락 등)를 매 분기 추적하세요."]},
+    stalwart: {name:"대형우량주", en:"Stalwart", color:"var(--hold)",
+      tagline:"연 5~12%의 안정적 성장, 꾸준한 배당, 방어적 성격",
+      summary:"경기민감도가 낮고 배당을 꾸준히 지급하는 <b>대형우량주</b>로 분류됩니다. 극적인 수익은 기대하기 어렵지만, 경기 하강기에도 상대적으로 방어적인 편입니다.",
+      acts:["배당수익률 vs 국채금리 비교기로 배당의 매력도와 지속가능성을 확인하세요.",
+            "성장률이 더 낮아져 저성장주로 이동하고 있지는 않은지 주기적으로 재확인하세요.",
+            "안전마진(할인폭)을 확보한 가격에 접근하는 것이 특히 중요한 유형입니다."]},
+    cyclical: {name:"경기순환주", en:"Cyclical", color:"var(--wait)",
+      tagline:"실적이 경기 사이클에 연동, 타이밍 인식이 중요",
+      summary:"실적이 경기 사이클에 따라 크게 출렁이는 <b>경기순환주</b>로 분류됩니다. 린치는 이 유형에서 실적이 가장 좋아 보일 때(PER이 낮아 보일 때)가 오히려 사이클 고점일 수 있다고 강조했습니다.",
+      acts:["현재 업황이 사이클의 어느 위치에 있는지 코스톨라니 달걀모형 등으로 교차 확인하세요.",
+            "이익이 정점 부근일 때 낮아 보이는 PER에 현혹되지 않도록 주의하세요.",
+            "재고·가동률 등 업종 특유의 선행지표를 함께 확인하세요."]},
+    turnaround: {name:"턴어라운드주", en:"Turnaround", color:"var(--gold)",
+      tagline:"부진에서 벗어나는 회생 국면, 성공 시 큰 수익·실패 시 큰 손실",
+      summary:"최근 적자나 부진에서 벗어나 실적이 개선되고 있는 <b>턴어라운드주</b>로 분류됩니다. 성공하면 큰 수익을 주지만, 회생에 실패하면 손실 폭도 클 수 있습니다.",
+      acts:["실적 개선이 일시적 비용 감축 때문인지, 구조적 수요 회복 때문인지 구분하세요.",
+            "재무 펀더멘털 점검(안정성 축)으로 부채 상환 능력이 실제로 회복되고 있는지 확인하세요.",
+            "실패 시 손실이 클 수 있으므로 켈리 기준·1회 최대손실한도 계산기로 포지션을 보수적으로 관리하는 것을 고려해보세요."]},
+    asset: {name:"자산주", en:"Asset Play", color:"var(--buy)",
+      tagline:"재무제표에 온전히 드러나지 않는 숨은 자산가치 보유",
+      summary:"부동산·지분·특허·이월결손금 등 <b>숨은 자산가치</b>를 보유한 자산주로 분류됩니다. 시장이 이 가치를 아직 반영하지 못했을 가능성이 있지만, 그 가치가 실제로 실현되는 시점은 불확실합니다.",
+      acts:["숨은 자산의 실제 가치를 보수적으로 재추정해보세요(공시·감정가 등 근거 필요).",
+            "그 자산가치가 실현될 구체적 계기(매각 계획 등)가 있는지 확인하세요.",
+            "자산가치만 믿고 장기간 방치되는 '가치 함정'이 될 위험도 함께 고려하세요."]},
+    slow: {name:"저성장주", en:"Slow Grower", color:"var(--muted)",
+      tagline:"성숙 단계, 성장률 5% 미만, 제한적인 투자 매력",
+      summary:"성숙 단계에 접어들어 성장률이 5% 미만으로 낮아진 <b>저성장주</b>로 분류됩니다. 린치는 이 유형의 투자 매력은 제한적이라고 보면서도, 배당 매력이 있다면 검토 대상이 될 수 있다고 언급했습니다.",
+      acts:["배당수익률과 지속가능성을 배당수익률 vs 국채금리 비교기로 확인하세요.",
+            "성장성 회복을 위한 신사업·구조조정 계획이 있는지 확인하세요.",
+            "저성장 자체가 나쁜 것은 아니지만, 성장 프리미엄을 지불하고 있지는 않은지 밸류에이션을 재검토하세요."]}
+  };
+
+  function classifyLynch(q1,q2,q3,q4,q5){
+    if(q3==='yes') return 'turnaround';
+    if(q5==='yes') return 'asset';
+    if(q2==='yes') return 'cyclical';
+    if(q1==='fast'||q1==='veryfast') return 'fastgrow';
+    if(q4==='yes') return 'stalwart';
+    return 'slow';
+  }
+
+  function computeM7(){
+    const q1=document.getElementById('m7_q1').value;
+    const q2=document.getElementById('m7_q2').value;
+    const q3=document.getElementById('m7_q3').value;
+    const q4=document.getElementById('m7_q4').value;
+    const q5=document.getElementById('m7_q5').value;
+    const key = classifyLynch(q1,q2,q3,q4,q5);
+    const cat = LYNCH_CATS[key];
+    document.getElementById('m7_zoneName').textContent = cat.name;
+    document.getElementById('m7_zoneSub').textContent = cat.tagline;
+    document.getElementById('m7_conf').textContent = `${cat.en} 유형으로 진단됨`;
+    const card = document.getElementById('m7_actionCard');
+    const col = getVar(cat.color);
+    card.style.borderLeftColor = col;
+    const v = document.getElementById('m7_actVerb');
+    v.textContent = cat.name; v.style.background = col; v.style.color = '#0e1119';
+    document.getElementById('m7_actHead').textContent = '유형 설명 — '+cat.name;
+    document.getElementById('m7_actSummary').innerHTML = cat.summary;
+    document.getElementById('m7_actList').innerHTML = cat.acts.map(a=>'<li>'+a+'</li>').join('');
+    document.querySelectorAll('#m7_ptbody tr').forEach(tr=>tr.classList.toggle('activeRow', tr.dataset.k===key));
+  }
+
+  (function buildM7Table(){
+    const order = ['fastgrow','stalwart','cyclical','turnaround','asset','slow'];
+    document.getElementById('m7_ptbody').innerHTML = order.map(k=>{
+      const c = LYNCH_CATS[k];
+      const col = getVar(c.color);
+      return `<tr data-k="${k}"><td>${c.name}</td><td>${c.tagline}</td>
+        <td><span class="pv" style="background:${col};color:#0e1119">${c.en}</span></td></tr>`;
+    }).join('');
+  })();
+
+  ['m7_q1','m7_q2','m7_q3','m7_q4','m7_q5'].forEach(id=>document.getElementById(id).addEventListener('change', computeM7));
+  computeM7();
+</script>
+</body>
+</html>

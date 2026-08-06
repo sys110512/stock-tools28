@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>확신도 비례 비중 배분기</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,900&family=Noto+Sans+KR:wght@300;400;500;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#0e1119; --panel:#161b27; --panel-2:#1d2434; --line:#2a3344;
+    --text:#e9e7df; --muted:#8a93a6; --gold:#c8a55b; --gold-dim:#9a7e44;
+    --buy:#3fb07a; --hold:#7fae5e; --sell:#e0a13f; --exit:#e0524f; --wait:#3f82d6;
+    --c1:#c8a55b; --c2:#3fb07a; --c3:#3f82d6; --c4:#e0a13f; --c5:#7fae5e; --c6:#9a7e44;
+    --cash:#3a4356;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:#0a0c12;color:var(--text);font-family:"Noto Sans KR",system-ui,sans-serif;line-height:1.55;padding:22px 14px 60px;-webkit-font-smoothing:antialiased}
+  .page{
+    width:794px;max-width:100%;margin:0 auto;background:var(--ink);
+    border:1px solid var(--line);border-radius:6px;padding:28px 30px 30px;
+    box-shadow:0 18px 60px rgba(0,0,0,.5);
+  }
+  .num{font-family:"IBM Plex Mono",monospace;font-variant-numeric:tabular-nums}
+  .eyebrow{font-family:"IBM Plex Mono",monospace;font-size:10.5px;letter-spacing:.26em;text-transform:uppercase;color:var(--gold);margin-bottom:10px}
+  h1{font-family:"Fraunces",serif;font-weight:900;font-size:30px;line-height:1.08;letter-spacing:-.01em}
+  h1 small{display:block;font-weight:400;font-size:14px;font-style:italic;color:var(--muted);margin-top:6px}
+  .topmeta{margin-top:12px;display:flex;flex-wrap:wrap;gap:6px 18px;font-family:"IBM Plex Mono",monospace;font-size:11px;color:var(--muted)}
+  .topmeta b{color:var(--text);font-weight:500}
+
+  .legend{display:flex;gap:10px;margin:18px 0 4px;flex-wrap:wrap}
+  .chip{flex:1;min-width:220px;border:1px solid var(--line);border-radius:5px;padding:10px 13px;background:var(--panel)}
+  .chip .k{font-family:"IBM Plex Mono",monospace;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold)}
+  .chip .v{font-size:12.5px;color:var(--muted);margin-top:3px}
+  .chip .v b{color:var(--text);font-weight:500}
+
+  .main{display:grid;grid-template-columns:1fr 320px;gap:20px;margin-top:20px;align-items:start}
+
+  .inputs h2,.ref h2,.actions h2,.allphases h2,.usage h2{font-family:"Fraunces",serif;font-size:16px;font-weight:600;margin-bottom:10px;padding-bottom:7px;border-bottom:1px solid var(--line);display:flex;align-items:baseline;gap:10px}
+  .inputs h2 .tag{font-family:"IBM Plex Mono",monospace;font-size:10px;color:var(--gold-dim);letter-spacing:.1em}
+
+  .rowhead{display:grid;grid-template-columns:1fr 70px 46px;gap:8px;font-family:"IBM Plex Mono",monospace;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding:0 0 6px 0}
+  .stockrow{display:grid;grid-template-columns:1fr 70px 46px;gap:8px;align-items:center;margin-bottom:9px}
+  .stockrow input[type=text]{
+    width:100%;background:var(--panel-2);color:var(--text);border:1px solid var(--line);
+    border-radius:5px;padding:8px 10px;font-family:"Noto Sans KR";font-size:13px;
+  }
+  .stockrow input[type=number]{
+    width:100%;background:var(--panel-2);color:var(--text);border:1px solid var(--line);
+    border-radius:5px;padding:8px 8px;font-family:"IBM Plex Mono",monospace;font-size:13px;text-align:center;
+  }
+  .stockrow input:focus{outline:2px solid var(--gold-dim);outline-offset:1px}
+  .swatch{width:14px;height:14px;border-radius:3px;justify-self:center}
+
+  .field{margin:18px 0 15px}
+  .field label{display:block;font-size:12.5px;font-weight:500;margin-bottom:5px}
+  .field label .w{font-family:"IBM Plex Mono",monospace;font-size:10px;color:var(--gold-dim);margin-left:6px}
+  input[type=range]{width:100%;accent-color:var(--gold);height:4px;cursor:pointer}
+  .rangeval{display:flex;justify-content:space-between;font-family:"IBM Plex Mono",monospace;font-size:12px;color:var(--gold);margin-top:4px}
+  .hint{font-family:"IBM Plex Mono",monospace;font-size:10.5px;color:var(--muted);margin-top:4px}
+  .hint b{color:var(--gold)}
+
+  .result{position:sticky;top:14px}
+  .gauge-wrap{border:1px solid var(--line);border-radius:6px;background:radial-gradient(120% 90% at 50% 10%,#1b2233 0%,#11151f 72%);padding:16px 14px}
+  .stackbar{display:flex;width:100%;height:34px;border-radius:5px;overflow:hidden;border:1px solid var(--line)}
+  .stackbar .seg{display:flex;align-items:center;justify-content:center;font-family:"IBM Plex Mono",monospace;font-size:10px;font-weight:600;color:#0e1119;white-space:nowrap;overflow:hidden;transition:width .3s}
+  .barlegend{margin-top:12px;display:flex;flex-direction:column;gap:6px}
+  .barlegend .li{display:flex;align-items:center;gap:8px;font-size:12px}
+  .barlegend .sw{width:10px;height:10px;border-radius:2px;flex:none}
+  .barlegend .nm{flex:1;color:var(--text)}
+  .barlegend .pc{font-family:"IBM Plex Mono",monospace;font-size:12px;color:var(--muted)}
+  .barlegend .pc b{color:var(--gold);font-weight:600}
+
+  .badge{margin-top:12px;border:1px solid var(--line);border-radius:6px;background:var(--panel);padding:14px 15px;text-align:center}
+  .badge .stage{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.18em;color:var(--muted)}
+  #zoneName{font-family:"Fraunces",serif;font-weight:900;font-size:22px;margin:3px 0 2px}
+  #zoneSub{font-size:12.5px;color:var(--muted)}
+  .conf{margin-top:9px;font-family:"IBM Plex Mono",monospace;font-size:10.5px;color:var(--gold-dim)}
+
+  .actions{margin-top:24px}
+  #actionCard{border:1px solid var(--line);border-left-width:4px;border-radius:6px;background:var(--panel);padding:18px 20px}
+  #actSummary{font-size:14px;color:#d7d4cb;margin-bottom:13px}
+  #actSummary b{color:var(--gold);font-weight:500}
+  #actList{list-style:none}
+  #actList li{position:relative;padding:6px 0 6px 22px;font-size:13px;border-bottom:1px dashed var(--line)}
+  #actList li:last-child{border-bottom:none}
+  #actList li::before{content:"";position:absolute;left:2px;top:13px;width:7px;height:7px;border-radius:50%;background:var(--gold)}
+  #actList li b{font-weight:700}
+  .actverb{display:inline-block;font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.1em;padding:3px 9px;border-radius:4px;margin-bottom:10px;font-weight:600}
+
+  .allphases{margin-top:24px}
+  .ptable{width:100%;border-collapse:collapse;border:1px solid var(--line);border-radius:6px;overflow:hidden;font-size:12px}
+  .ptable th,.ptable td{padding:8px 10px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+  .ptable th{font-family:"IBM Plex Mono",monospace;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);background:var(--panel-2)}
+  .ptable td:first-child{font-family:"IBM Plex Mono",monospace;font-weight:600;white-space:nowrap}
+  .ptable tr.activeRow td{background:rgba(200,165,91,.10)}
+  .pv{font-family:"IBM Plex Mono",monospace;font-size:10px;font-weight:600;padding:2px 6px;border-radius:3px;white-space:nowrap}
+
+  .usage{margin-top:24px}
+  .usage ol{padding-left:20px;font-size:13px;color:#d7d4cb}
+  .usage li{margin-bottom:8px}
+  .usage li b{color:var(--gold)}
+
+  .ref{margin-top:24px}
+  .refgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .refitem{border:1px solid var(--line);border-radius:5px;background:var(--panel);padding:9px 12px}
+  .refitem .rk{font-size:11px;color:var(--muted)}
+  .refitem .rv{font-family:"IBM Plex Mono",monospace;font-size:13px;font-weight:500;margin-top:2px}
+
+  footer{margin-top:24px;border-top:1px solid var(--line);padding-top:14px}
+  .disc{font-size:11px;color:var(--muted);line-height:1.7}
+  .disc b{color:var(--gold)}
+  .src{font-family:"IBM Plex Mono",monospace;font-size:10px;color:var(--gold-dim);margin-top:8px}
+
+  @media (max-width:720px){
+    .main{grid-template-columns:1fr}
+    .result{position:static}
+    .refgrid{grid-template-columns:1fr}
+    .page{padding:22px 18px}
+  }
+  @media print{
+    body{background:#fff;padding:0}
+    .page{box-shadow:none;border:none;width:100%}
+    @page{size:A4;margin:12mm}
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="eyebrow">Conviction-Weighted Allocation · Portfolio Sizing Tool</div>
+  <h1>확신도 비례 비중 배분기
+    <small>종목별 확신도(1~10)를 입력하면 확신도에 비례해 포트폴리오 비중을 자동 배분합니다. 단일 종목 상한(캡)을 넘는 비중은 다른 종목에 재분배됩니다.</small>
+  </h1>
+  <div class="topmeta">
+    <span>산식 <b>비중ᵢ = 확신도ᵢ ÷ Σ확신도 (상한 적용 후 재분배)</b></span>
+    <span>출처 = <b>홍진채, 「거인의 어깨 2」(#33)</b></span>
+    <span>연관 <b>멘탈모델 B3 · 켈리 기준(비중 상한 개념)</b></span>
+  </div>
+
+  <div class="legend">
+    <div class="chip">
+      <div class="k">확신도는 감이 아니라 근거의 개수다</div>
+      <div class="v">확신도가 높아야 할 조건: <b>사업 이해도, 재무 검증, 리스크 점검을 모두 마쳤을 때</b>. 단순히 "좋아 보여서"는 확신도가 아닙니다.</div>
+    </div>
+    <div class="chip">
+      <div class="k">상한(캡)은 안전장치다</div>
+      <div class="v">확신도가 아무리 높아도 <b>단일 종목 상한을 넘는 비중은 위험</b>합니다. 초과분은 다른 종목에 자동으로 재분배됩니다.</div>
+    </div>
+  </div>
+
+  <div class="main">
+    <!-- INPUTS -->
+    <div class="inputs">
+      <h2>보유·관심 종목 <span class="tag">최대 6종목</span></h2>
+
+      <div class="rowhead"><span>종목명</span><span>확신도</span><span>색상</span></div>
+      <div class="stockrow">
+        <input type="text" class="stockName" value="삼성전자" placeholder="종목명 (비우면 제외)">
+        <input type="number" class="stockConf" value="7" min="0" max="10" step="1">
+        <div class="swatch" style="background:var(--c1)"></div>
+      </div>
+      <div class="stockrow">
+        <input type="text" class="stockName" value="카카오" placeholder="종목명 (비우면 제외)">
+        <input type="number" class="stockConf" value="5" min="0" max="10" step="1">
+        <div class="swatch" style="background:var(--c2)"></div>
+      </div>
+      <div class="stockrow">
+        <input type="text" class="stockName" value="NFC" placeholder="종목명 (비우면 제외)">
+        <input type="number" class="stockConf" value="6" min="0" max="10" step="1">
+        <div class="swatch" style="background:var(--c3)"></div>
+      </div>
+      <div class="stockrow">
+        <input type="text" class="stockName" value="키다리스튜디오" placeholder="종목명 (비우면 제외)">
+        <input type="number" class="stockConf" value="4" min="0" max="10" step="1">
+        <div class="swatch" style="background:var(--c4)"></div>
+      </div>
+      <div class="stockrow">
+        <input type="text" class="stockName" value="" placeholder="종목명 (비우면 제외)">
+        <input type="number" class="stockConf" value="0" min="0" max="10" step="1">
+        <div class="swatch" style="background:var(--c5)"></div>
+      </div>
+      <div class="stockrow">
+        <input type="text" class="stockName" value="" placeholder="종목명 (비우면 제외)">
+        <input type="number" class="stockConf" value="0" min="0" max="10" step="1">
+        <div class="swatch" style="background:var(--c6)"></div>
+      </div>
+      <div class="hint">힌트: 확신도 0 또는 종목명 미입력 시 <b>자동으로 계산에서 제외</b>됩니다</div>
+
+      <div class="field">
+        <label>단일 종목 비중 상한(캡) <span class="w">%</span></label>
+        <input type="range" id="capRange" min="10" max="100" value="30" step="1">
+        <div class="rangeval"><span>10%</span><span id="capVal" class="num">30%</span><span>100%(캡 없음)</span></div>
+        <div class="hint">힌트: <b>집중투자 원칙이라도 30% 내외</b>가 일반적인 상한 기준으로 참조됨</div>
+      </div>
+
+      <div class="field">
+        <label>총 투자 비중 (현금 제외 비중) <span class="w">%</span></label>
+        <input type="range" id="investRange" min="0" max="100" value="100" step="5">
+        <div class="rangeval"><span>0%</span><span id="investVal" class="num">100%</span><span>100%</span></div>
+        <div class="hint">힌트: 100%면 전액 투자, 낮출수록 <b>나머지는 현금으로 보유</b></div>
+      </div>
+    </div>
+
+    <!-- STACKED BAR + RESULT -->
+    <div class="result">
+      <div class="gauge-wrap">
+        <div class="stackbar" id="stackbar"></div>
+        <div class="barlegend" id="barlegend"></div>
+      </div>
+      <div class="badge">
+        <div class="stage">최대 비중 종목</div>
+        <div id="zoneName">계산 대기</div>
+        <div id="zoneSub">종목을 입력하세요</div>
+        <div class="conf" id="conf"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ACTION CARD -->
+  <div class="actions">
+    <h2 id="actHead">진단 결과 · 점검 포인트</h2>
+    <div id="actionCard">
+      <span class="actverb" id="actVerb"></span>
+      <div id="actSummary"></div>
+      <ul id="actList"></ul>
+    </div>
+  </div>
+
+  <!-- ZONE REFERENCE TABLE -->
+  <div class="allphases">
+    <h2>집중도 구간별 특성 (최대 비중 종목 기준)</h2>
+    <table class="ptable">
+      <thead><tr><th>구간</th><th>최대 비중 범위</th><th>특성 · 점검포인트</th></tr></thead>
+      <tbody id="ptbody"></tbody>
+    </table>
+  </div>
+
+  <!-- USAGE -->
+  <div class="usage">
+    <h2>사용 방법</h2>
+    <div class="usagenote" style="font-size:12px;color:#8a93a6;margin-bottom:10px;line-height:1.7">입력값은 <b style="color:#c8a55b">저장되지 않습니다</b>. 새로고침하거나 창을 닫으면 초기화되니, 남겨야 할 결과는 화면을 캡처하거나 따로 기록해두세요.</div>
+    <ol>
+      <li><b>보유·관심 종목명과 확신도(1~10)를 입력합니다.</b> 확신도는 사업 이해도·재무 검증·리스크 점검을 모두 마쳤을 때만 높게 주는 것이 원칙입니다. 최대 6종목까지 입력 가능하며, 사용하지 않는 행은 비워두면 자동 제외됩니다.</li>
+      <li><b>단일 종목 비중 상한(캡)을 설정합니다.</b> 확신도가 압도적으로 높은 종목이 있어도 이 상한을 넘는 비중은 나머지 종목에 자동 재분배됩니다.</li>
+      <li><b>총 투자 비중을 설정합니다.</b> 100%면 전액 투자, 낮추면 나머지는 현금으로 남겨 계산됩니다.</li>
+      <li><b>막대그래프와 범례에서 종목별 배분 비중을 확인합니다.</b> 최대 비중 종목과 집중도 구간, 유효분산종목수(체감상 실질적으로 분산된 종목 수)를 함께 확인하세요.</li>
+      <li><b>이 결과는 배분의 출발점이지 결론이 아닙니다.</b> 확신도 평가 자체가 주관적이므로, 매 분기 확신도를 재평가하고 배분을 갱신하는 과정이 더 중요합니다.</li>
+    </ol>
+  </div>
+
+  <!-- REFERENCE -->
+  <div class="ref">
+    <h2>참고: 산출 지표</h2>
+    <div class="refgrid">
+      <div class="refitem"><div class="rk">활성 종목 수</div><div class="rv" id="refCount">—</div></div>
+      <div class="refitem"><div class="rk">최대 비중 (캡 적용 후)</div><div class="rv" id="refMax">—</div></div>
+      <div class="refitem"><div class="rk">유효분산종목수 (1÷Σwᵢ²)</div><div class="rv" id="refNeff">—</div></div>
+      <div class="refitem"><div class="rk">캡 초과로 재분배된 비중</div><div class="rv" id="refRedist">—</div></div>
+    </div>
+  </div>
+
+  <footer>
+    <div class="disc">
+      <b>본 콘텐츠는 투자 추천이 아닙니다.</b> 이 계산기는 사용자가 직접 입력한 주관적 확신도 점수를 전제로 산술적 비중을 배분할 뿐이며, 확신도 평가 자체의 타당성을 검증하지 않습니다. 산출된 비중은 매수·매도 신호나 목표 비중이 아니라 <b>검증할 가설</b>이며, 최종 포트폴리오 비중 결정은 본인의 재정 상황과 위험 성향에 따라 스스로 내려야 합니다.
+    </div>
+    <div class="src">근거 자료: 홍진채, 「거인의 어깨 2」(#33, 포트폴리오 유기적 관리와 리스크 비례 비중 조절) · 멘탈모델 라이브러리 B3(비중 상한 개념 연계)</div>
+  </footer>
+
+</div>
+
+<script>
+  const COLORS = ['var(--c1)','var(--c2)','var(--c3)','var(--c4)','var(--c5)','var(--c6)'];
+
+  const ZONES = [
+    {key:"diversified", lo:0, hi:15, name:"매우 분산", sub:"단일 종목 리스크 낮음", color:"var(--wait)", verb:"분산 양호",
+      summary:"최대 비중 종목도 <b>전체의 15% 이하</b>로, 단일 종목 리스크가 낮게 관리되고 있습니다.",
+      acts:["<b>과도한 분산은 관리 부담만 늘릴 수 있음.</b> 확신도가 실제로 종목별로 충분히 차별화되어 있는지 재점검.",
+            "<b>핵심 종목에 대한 이해도가 충분한지</b> 확인 — 분산이 '깊이 있는 이해 부족'의 회피책이 되지 않도록.",
+            "<b>유효분산종목수와 실제 종목 수가 비슷한지</b> 확인해 확신도 편차가 지나치게 평탄하지 않은지 점검."]},
+    {key:"standard", lo:15, hi:25, name:"표준 분산", sub:"핵심-보조 구조", color:"var(--hold)", verb:"표준 구간",
+      summary:"핵심 종목과 보조 종목의 <b>비중 차이가 합리적인 범위</b>에 있습니다.",
+      acts:["<b>최대 비중 종목의 확신도 근거를 문서화</b>(의사결정 저널)해 사후 검증이 가능하게 기록.",
+            "<b>보조 종목들의 확신도가 낮게 유지되는 이유</b>를 명확히 알고 있는지 점검.",
+            "<b>분기 1회 확신도 재평가</b>로 비중을 갱신하는 루틴을 유지."]},
+    {key:"concentrated", lo:25, hi:35, name:"집중형", sub:"핵심 종목 리스크 관리 필요", color:"var(--sell)", verb:"모니터링 강화",
+      summary:"최대 비중 종목이 <b>포트폴리오의 상당 부분</b>을 차지합니다. 집중투자 원칙 하에서도 해당 종목에 대한 감시가 중요해지는 구간입니다.",
+      acts:["<b>해당 종목에 대한 '영원한 경계심'(멍거) 필요</b> — 분기 실적·공시를 빠짐없이 확인.",
+            "<b>이 종목의 매수 논리가 훼손될 반증 신호를 미리 정의</b>해두고 정기적으로 점검.",
+            "<b>비중 상한(캡) 설정이 적절한지</b> 재검토 — 너무 높게 설정되어 있지 않은지 확인."]},
+    {key:"overexposed", lo:35, hi:999, name:"과도한 집중", sub:"단일 종목 충격에 취약", color:"var(--exit)", verb:"상한 재설정 검토",
+      summary:"최대 비중 종목이 <b>35%를 초과</b>합니다. 해당 종목에 예상치 못한 악재가 발생하면 포트폴리오 전체가 크게 흔들릴 수 있는 구조입니다.",
+      acts:["<b>비중 상한(캡)을 더 낮게 설정</b>하는 것을 우선 검토.",
+            "<b>이 정도 집중을 정당화할 확신도의 근거가 충분한지</b> 냉정하게 재점검 — 손실회피·앵커링 등 심리적 편향이 개입되지 않았는지 확인.",
+            "<b>반취약성 관점에서 최악 시나리오(해당 종목 -50% 등)를 가정</b>했을 때 전체 자산 타격이 감당 가능한 수준인지 확인."]}
+  ];
+
+  function getRows(){
+    const names = Array.from(document.querySelectorAll('.stockName'));
+    const confs = Array.from(document.querySelectorAll('.stockConf'));
+    return names.map((n,i)=>({name:n.value.trim(), conf: parseFloat(confs[i].value)||0, color: COLORS[i]}));
+  }
+
+  function capWeights(weights, cap){
+    let w = weights.slice();
+    let capped = new Array(w.length).fill(false);
+    let leftover = 0;
+    for(let iter=0; iter<20; iter++){
+      let excess = 0;
+      for(let i=0;i<w.length;i++){
+        if(!capped[i] && w[i] > cap + 1e-9){ excess += w[i]-cap; w[i]=cap; capped[i]=true; }
+      }
+      if(excess<=1e-9) break;
+      const freeIdx = [];
+      for(let i=0;i<w.length;i++) if(!capped[i]) freeIdx.push(i);
+      if(freeIdx.length===0){ leftover += excess; break; }
+      const freeSum = freeIdx.reduce((s,i)=>s+w[i],0);
+      if(freeSum<=1e-9){ leftover += excess; break; }
+      freeIdx.forEach(i=> w[i] += excess*(w[i]/freeSum));
+    }
+    return {weights:w, leftover};
+  }
+
+  function findZone(pct){
+    return ZONES.find(z => pct > z.lo && pct <= z.hi) || ZONES[ZONES.length-1];
+  }
+
+  function getVar(name){
+    return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  }
+
+  function compute(){
+    const capPct = parseFloat(document.getElementById('capRange').value);
+    document.getElementById('capVal').textContent = capPct + '%';
+    const investPct = parseFloat(document.getElementById('investRange').value);
+    document.getElementById('investVal').textContent = investPct + '%';
+
+    const rows = getRows().filter(r => r.name && r.conf > 0);
+    const stackbar = document.getElementById('stackbar');
+    const barlegend = document.getElementById('barlegend');
+
+    if(rows.length === 0){
+      stackbar.innerHTML = `<div class="seg" style="width:100%;background:var(--cash);color:var(--muted)">종목을 입력하세요</div>`;
+      barlegend.innerHTML = '';
+      document.getElementById('zoneName').textContent = '입력 대기';
+      document.getElementById('zoneSub').textContent = '종목명과 확신도를 입력하세요';
+      document.getElementById('conf').textContent = '';
+      ['refCount','refMax','refNeff','refRedist'].forEach(id=>document.getElementById(id).textContent='—');
+      document.querySelectorAll('#ptbody tr').forEach(tr=>tr.classList.remove('activeRow'));
+      return;
+    }
+
+    const totalConf = rows.reduce((s,r)=>s+r.conf, 0);
+    const rawWeights = rows.map(r => r.conf/totalConf); // sum to 1, share of invested sleeve
+    const capFrac = capPct/100;
+    const {weights: cappedWeights, leftover} = capWeights(rawWeights, capFrac);
+
+    const investFrac = investPct/100;
+    const portfolioPct = cappedWeights.map(w => w*investFrac*100); // % of total portfolio
+    const cashPct = 100 - portfolioPct.reduce((s,v)=>s+v,0);
+
+    // build stacked bar
+    stackbar.innerHTML = rows.map((r,i)=>{
+      const pct = portfolioPct[i];
+      const showLabel = pct >= 8;
+      return `<div class="seg" style="width:${pct}%;background:${r.color}">${showLabel ? pct.toFixed(0)+'%' : ''}</div>`;
+    }).join('') + `<div class="seg" style="width:${Math.max(cashPct,0)}%;background:var(--cash);color:var(--muted)">${cashPct>=8?'현금 '+cashPct.toFixed(0)+'%':''}</div>`;
+
+    barlegend.innerHTML = rows.map((r,i)=>{
+      return `<div class="li"><div class="sw" style="background:${r.color}"></div>
+        <div class="nm">${r.name}</div>
+        <div class="pc">투자자산 내 <b>${(cappedWeights[i]*100).toFixed(1)}%</b> · 전체 <b>${portfolioPct[i].toFixed(1)}%</b></div></div>`;
+    }).join('') + `<div class="li"><div class="sw" style="background:var(--cash)"></div><div class="nm">현금</div><div class="pc"><b>${cashPct.toFixed(1)}%</b></div></div>`;
+
+    // metrics
+    const maxWeight = Math.max(...cappedWeights)*100;
+    const maxIdx = cappedWeights.indexOf(Math.max(...cappedWeights));
+    const neff = 1/cappedWeights.reduce((s,w)=>s+w*w, 0);
+
+    document.getElementById('refCount').textContent = rows.length + '개 종목';
+    document.getElementById('refMax').textContent = maxWeight.toFixed(1)+'% ('+rows[maxIdx].name+')';
+    document.getElementById('refNeff').textContent = neff.toFixed(2)+'개';
+    document.getElementById('refRedist').textContent = leftover>1e-6 ? (leftover*100).toFixed(1)+'%p (미배분→현금)' : '없음';
+
+    const zone = findZone(maxWeight);
+    document.getElementById('zoneName').textContent = rows[maxIdx].name + ' · ' + maxWeight.toFixed(1)+'%';
+    document.getElementById('zoneSub').textContent = zone.name + ' — ' + zone.sub;
+    document.getElementById('conf').textContent = `유효분산종목수 ${neff.toFixed(2)}개 · 활성 ${rows.length}종목 · 캡 ${capPct}%`;
+
+    const card = document.getElementById('actionCard');
+    const col = getVar(zone.color);
+    card.style.borderLeftColor = col;
+    const v = document.getElementById('actVerb');
+    v.textContent = zone.verb; v.style.background = col; v.style.color = '#0e1119';
+    document.getElementById('actHead').textContent = '진단 결과 · 점검 포인트 — ' + zone.name;
+    document.getElementById('actSummary').innerHTML = zone.summary;
+    document.getElementById('actList').innerHTML = zone.acts.map(a=>'<li>'+a+'</li>').join('');
+
+    document.querySelectorAll('#ptbody tr').forEach(tr=>tr.classList.toggle('activeRow', tr.dataset.z===zone.key));
+  }
+
+  (function buildTable(){
+    document.getElementById('ptbody').innerHTML = ZONES.map(z=>{
+      const col = getVar(z.color);
+      const range = z.hi>=999 ? `최대비중 > ${z.lo}%` : `${z.lo}% < 최대비중 ≤ ${z.hi}%`;
+      return `<tr data-z="${z.key}"><td>${z.name}</td><td>${range}</td>
+        <td><span class="pv" style="background:${col};color:#0e1119">${z.verb}</span> ${z.sub}</td></tr>`;
+    }).join('');
+  })();
+
+  document.querySelectorAll('.stockName, .stockConf').forEach(el=>el.addEventListener('input', compute));
+  document.getElementById('capRange').addEventListener('input', compute);
+  document.getElementById('investRange').addEventListener('input', compute);
+  compute();
+</script>
+</body>
+</html>

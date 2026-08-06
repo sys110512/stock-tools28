@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>결정저널·감정기록</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,900&family=Noto+Sans+KR:wght@300;400;500;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#0e1119; --panel:#161b27; --panel-2:#1d2434; --line:#2a3344;
+    --text:#e9e7df; --muted:#8a93a6; --gold:#c8a55b; --gold-dim:#9a7e44;
+    --buy:#3fb07a; --hold:#7fae5e; --sell:#e0a13f; --exit:#e0524f; --wait:#3f82d6;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:#0a0c12;color:var(--text);font-family:"Noto Sans KR",system-ui,sans-serif;line-height:1.55;padding:22px 14px 60px;-webkit-font-smoothing:antialiased}
+  .page{
+    width:794px;max-width:100%;margin:0 auto;background:var(--ink);
+    border:1px solid var(--line);border-radius:6px;padding:28px 30px 30px;
+    box-shadow:0 18px 60px rgba(0,0,0,.5);
+  }
+  .eyebrow{font-family:"IBM Plex Mono",monospace;font-size:10.5px;letter-spacing:.26em;text-transform:uppercase;color:var(--gold);margin-bottom:10px}
+  h1{font-family:"Fraunces",serif;font-weight:900;font-size:30px;line-height:1.08;letter-spacing:-.01em}
+  h1 small{display:block;font-weight:400;font-size:14px;font-style:italic;color:var(--muted);margin-top:6px}
+  .topmeta{margin-top:12px;display:flex;flex-wrap:wrap;gap:6px 18px;font-family:"IBM Plex Mono",monospace;font-size:11px;color:var(--muted)}
+  .topmeta b{color:var(--text);font-weight:500}
+  .warn{margin-top:14px;border:1px solid var(--gold-dim);border-radius:5px;background:rgba(200,165,91,.08);padding:10px 13px;font-size:12.5px;color:#e9d9b4}
+  .warn b{color:var(--gold)}
+
+  .modulehead{margin-top:34px;padding-top:20px;border-top:2px solid var(--line)}
+  .modulehead:first-of-type{margin-top:22px}
+  .modulehead .eyebrow2{font-family:"IBM Plex Mono",monospace;font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold-dim);margin-bottom:6px}
+  .modulehead h2.mtitle{font-family:"Fraunces",serif;font-size:22px;font-weight:700}
+  .modulehead .msub{font-size:13px;color:var(--muted);margin-top:4px}
+
+  h3.sectionh{font-family:"Fraunces",serif;font-size:15px;font-weight:600;margin-bottom:10px;padding-bottom:7px;border-bottom:1px solid var(--line)}
+  .field{margin-bottom:15px}
+  .field label{display:block;font-size:12.5px;font-weight:500;margin-bottom:5px}
+  .field label .w{font-family:"IBM Plex Mono",monospace;font-size:10px;color:var(--gold-dim);margin-left:6px}
+  .fieldrow2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  input[type=text], input[type=date], input[type=number], textarea, select{
+    width:100%;background:var(--panel-2);color:var(--text);border:1px solid var(--line);
+    border-radius:5px;padding:9px 11px;font-family:"Noto Sans KR",sans-serif;font-size:13px;
+  }
+  textarea{resize:vertical;min-height:56px;font-family:"Noto Sans KR",sans-serif}
+  input:focus, textarea:focus, select:focus{outline:2px solid var(--gold-dim);outline-offset:1px}
+  input[type=range]{width:100%;accent-color:var(--gold);cursor:pointer}
+  .rangeval{font-family:"IBM Plex Mono",monospace;font-size:12px;color:var(--gold);text-align:right}
+  .hint{font-family:"IBM Plex Mono",monospace;font-size:10.5px;color:var(--muted);margin-top:4px}
+  .hint b{color:var(--gold)}
+
+  .btn{
+    display:inline-block;font-family:"IBM Plex Mono",monospace;font-size:12px;font-weight:600;
+    padding:9px 16px;border-radius:5px;border:1px solid var(--line);background:var(--panel-2);
+    color:var(--text);cursor:pointer;letter-spacing:.03em;
+  }
+  .btn.primary{background:var(--gold);color:#0e1119;border-color:var(--gold)}
+  .btn.danger{border-color:var(--exit);color:var(--exit)}
+  .btn:hover{filter:brightness(1.1)}
+  .btnrow{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
+
+  .entrylist{margin-top:16px;display:flex;flex-direction:column;gap:12px}
+  .entrycard{border:1px solid var(--line);border-radius:6px;background:var(--panel);padding:14px 16px}
+  .entrycard .ehead{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:8px;padding-bottom:8px;border-bottom:1px dashed var(--line)}
+  .entrycard .esubj{font-family:"Fraunces",serif;font-weight:700;font-size:15px}
+  .entrycard .edate{font-family:"IBM Plex Mono",monospace;font-size:10.5px;color:var(--gold-dim)}
+  .entrycard .erow{font-size:12.5px;margin-bottom:6px;color:#d7d4cb}
+  .entrycard .erow b{color:var(--gold);font-weight:500}
+  .entrycard .etag{display:inline-block;font-family:"IBM Plex Mono",monospace;font-size:10px;font-weight:700;padding:2px 8px;border-radius:3px;margin-right:6px}
+  .entrycard .ebtns{display:flex;gap:8px;margin-top:10px}
+  .entrycard .ebtns button{font-size:10.5px;padding:5px 10px}
+  .empty{font-size:12.5px;color:var(--muted);padding:20px;text-align:center;border:1px dashed var(--line);border-radius:6px}
+
+  .backupbox{margin-top:14px;border:1px solid var(--line);border-radius:6px;background:var(--panel-2);padding:14px 16px}
+  .backupbox textarea{min-height:80px;font-family:"IBM Plex Mono",monospace;font-size:11px}
+
+  .stat{font-family:"IBM Plex Mono",monospace;font-size:11px;color:var(--gold-dim);margin-top:8px}
+
+  .usage{margin-top:26px}
+  .usage ol, .usage ul{padding-left:20px;font-size:12.5px;color:#d7d4cb}
+  .usage li{margin-bottom:6px}
+  .usage li b{color:var(--gold)}
+  .usage h3.sectionh{margin-top:22px}
+  .usage h3.sectionh:first-child{margin-top:0}
+  .usage .lead{font-size:12.5px;color:var(--muted);margin-bottom:9px}
+  .usage .keycap{font-family:"IBM Plex Mono",monospace;font-size:11px;background:rgba(200,165,91,.13);border:1px solid var(--gold-dim);border-radius:3px;padding:1px 5px;color:var(--gold);white-space:nowrap}
+
+  footer{margin-top:30px;border-top:1px solid var(--line);padding-top:14px}
+  .disc{font-size:11px;color:var(--muted);line-height:1.7}
+  .disc b{color:var(--gold)}
+  .src{font-family:"IBM Plex Mono",monospace;font-size:10px;color:var(--gold-dim);margin-top:8px}
+
+  @media (max-width:720px){
+    .fieldrow2{grid-template-columns:1fr}
+    .page{padding:22px 18px}
+  }
+  @media print{
+    body{background:#fff;padding:0}
+    .page{box-shadow:none;border:none;width:100%}
+    @page{size:A4;margin:12mm}
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="eyebrow">Decision &amp; Emotion Journal · Local-Save Tool</div>
+  <h1>결정저널·감정기록
+    <small>결정 시점의 근거·확신도·반증 신호와 그때의 감정 상태를 함께 기록합니다. 브라우저에 자동 저장되어 다시 열어도 기록이 남아있습니다.</small>
+  </h1>
+  <div class="topmeta">
+    <span>저장 방식 = <b>이 브라우저의 로컬 저장소(localStorage)</b></span>
+    <span>기록 가치 = <b>결과가 나오기 전에 쓴 기록만이 진짜 근거가 됩니다</b></span>
+  </div>
+  <div class="warn"><b>중요:</b> 기록은 <b>이 파일을 연 브라우저에만</b> 저장됩니다. 다른 브라우저나 다른 컴퓨터에서는 보이지 않습니다. 브라우저 데이터를 지우면 기록도 함께 사라질 수 있으니, 주기적으로 아래 "내보내기(백업)" 기능으로 파일을 저장해두세요.</div>
+  <div class="warn" id="storageWarn" style="display:none;border-color:var(--exit);color:#f0b8b6"><b>알림:</b> 이 브라우저 환경에서는 자동 저장이 지원되지 않아, <b>지금 이 창을 닫으면 기록이 사라집니다.</b> 작업을 마치기 전에 반드시 "내보내기"로 백업하세요.</div>
+
+  <div class="modulehead">
+    <div class="eyebrow2">New Entry</div>
+    <h2 class="mtitle">새 기록 작성</h2>
+    <div class="msub">결정하는 <b>바로 그 순간</b>에 작성하세요. 결과가 나온 뒤에 쓰면 사후확신 편향이 기록을 오염시킵니다.</div>
+  </div>
+
+  <div class="fieldrow2">
+    <div class="field">
+      <label>날짜</label>
+      <input type="date" id="f_date">
+    </div>
+    <div class="field">
+      <label>종목/주제</label>
+      <input type="text" id="f_subject" placeholder="예: 삼성전자 추가매수">
+    </div>
+  </div>
+
+  <div class="field">
+    <label>결정 내용 <span class="w">한 문장</span></label>
+    <input type="text" id="f_decision" placeholder="예: 삼성전자를 현재가에서 추가 매수한다">
+  </div>
+
+  <div class="field">
+    <label>근거 <span class="w">3줄 이내 권장</span></label>
+    <textarea id="f_rationale" placeholder="이 결정을 내린 구체적인 근거"></textarea>
+  </div>
+
+  <div class="field">
+    <label>부여 확신도 <span class="w">%</span></label>
+    <input type="range" id="f_confidence" min="0" max="100" step="5" value="60">
+    <div class="rangeval" id="f_confidenceVal">60%</div>
+  </div>
+
+  <div class="field">
+    <label>반증 신호 <span class="w">이러면 내가 틀린 것</span></label>
+    <textarea id="f_counter" placeholder="예: 다음 분기 영업이익률이 전분기 대비 하락하면 이 판단은 틀린 것이다"></textarea>
+    <div class="hint">이 칸을 비워두지 마세요. <b>반증 신호가 없는 판단은 검증할 수 없는 판단</b>입니다.</div>
+  </div>
+
+  <div class="fieldrow2">
+    <div class="field">
+      <label>매매 전 감정 상태</label>
+      <input type="text" id="f_preEmotion" placeholder="예: 조급함, 기대, 담담함">
+    </div>
+    <div class="field">
+      <label>충동도 <span class="w">0~10</span></label>
+      <input type="range" id="f_impulse" min="0" max="10" step="1" value="3">
+      <div class="rangeval" id="f_impulseVal">3</div>
+    </div>
+  </div>
+
+  <div class="field">
+    <label>매매 직후 감정 상태 <span class="w">선택, 실행 후 작성</span></label>
+    <input type="text" id="f_postEmotion" placeholder="예: 안도, 찜찜함, 후련함">
+  </div>
+
+  <div class="btnrow">
+    <button class="btn primary" id="btnSave">기록 저장</button>
+    <button class="btn" id="btnClearForm">입력 초기화</button>
+  </div>
+
+  <div class="modulehead">
+    <div class="eyebrow2">Saved Entries</div>
+    <h2 class="mtitle">저장된 기록</h2>
+    <div class="msub">최신 기록이 위에 표시됩니다. 결과가 나온 뒤 "복기 작성"으로 되돌아와 검증하세요.</div>
+  </div>
+  <div class="stat" id="entryStat"></div>
+  <div class="entrylist" id="entryList"></div>
+
+  <div class="btnrow">
+    <button class="btn danger" id="btnClearAll">전체 기록 삭제</button>
+  </div>
+
+  <div class="modulehead">
+    <div class="eyebrow2">Backup</div>
+    <h2 class="mtitle">내보내기 · 가져오기</h2>
+    <div class="msub">브라우저 데이터 손실에 대비해 정기적으로 백업하세요. 다른 컴퓨터로 기록을 옮길 때도 사용합니다.</div>
+  </div>
+  <div class="backupbox">
+    <div class="btnrow" style="margin-top:0">
+      <button class="btn" id="btnExport">내보내기 (JSON 다운로드)</button>
+      <button class="btn" id="btnCopyExport">클립보드로 복사</button>
+    </div>
+    <div class="field" style="margin-top:14px">
+      <label>가져오기 · 방법 1 <span class="w">백업 파일을 그대로 선택 — 잘릴 염려가 없어 가장 안전합니다</span></label>
+      <input type="file" id="f_importFile" accept=".json,application/json" style="display:none">
+      <button class="btn primary" id="btnImportFile">백업 JSON 파일 선택해서 불러오기</button>
+    </div>
+    <div class="field" style="margin-top:14px">
+      <label>가져오기 · 방법 2 <span class="w">JSON을 붙여넣고 불러오기 클릭 — 반드시 처음 [ 부터 마지막 ] 까지 전부</span></label>
+      <textarea id="f_import" placeholder="여기에 백업 JSON을 붙여넣으세요"></textarea>
+    </div>
+    <div class="btnrow">
+      <button class="btn" id="btnImport">불러오기 (追加)</button>
+      <button class="btn" id="btnSelectAll">칸 안의 내용 전체 선택</button>
+    </div>
+  </div>
+
+  <div class="usage">
+    <h3 class="sectionh">사용 방법 · 이렇게 쓰면 됩니다</h3>
+    <div class="lead">이 도구는 <b>"내가 왜 이렇게 판단했는지"를 결과가 나오기 전에 적어두는 노트</b>입니다. 나중에 맞았는지 틀렸는지를 기억이 아니라 기록으로 확인하기 위한 것입니다.</div>
+    <ol>
+      <li><b>사고팔기 전에</b> 맨 위 "새 기록 작성" 칸을 채웁니다. 5분이면 충분합니다.</li>
+      <li><b>"기록 저장"을 누릅니다.</b> 아래 "저장된 기록"에 쌓이고, 창을 닫았다 다시 열어도 그대로 있습니다.</li>
+      <li><b>결과가 나온 뒤 다시 찾아옵니다.</b> 그때의 근거와 지금의 결과를 비교하는 것이 이 도구의 전부입니다.</li>
+    </ol>
+
+    <h3 class="sectionh">기록이 사라지지 않게 하려면 (중요)</h3>
+    <div class="lead">기록은 <b>지금 쓰는 이 브라우저 안에만</b> 저장됩니다. 다른 컴퓨터나 휴대폰에서는 보이지 않고, 브라우저 청소를 하면 지워질 수 있습니다. 그래서 백업이 필요합니다.</div>
+    <ul>
+      <li><b>백업하기 —</b> "내보내기 (JSON 다운로드)"를 누르면 다운로드 폴더에 파일이 하나 생깁니다. 그게 백업본입니다. <b>한 달에 한 번</b>이면 충분합니다.</li>
+      <li><b>되살리기 · 다른 컴퓨터로 옮기기 —</b> 그 컴퓨터에서 이 페이지를 열고 <b>"백업 JSON 파일 선택해서 불러오기"</b>를 누른 뒤, 아까 받아둔 파일을 고르면 끝입니다.</li>
+      <li><b>불러와도 기존 기록은 지워지지 않습니다.</b> 새 것만 더해지고, 같은 기록은 중복으로 들어가지 않습니다.</li>
+      <li><b>붙여넣기 방식은 되도록 쓰지 마세요.</b> 칸 안에서 드래그로 복사하면 내용이 잘려서 "JSON 형식을 확인해주세요" 오류가 납니다. 꼭 써야 한다면 칸을 클릭하고 <span class="keycap">Ctrl</span> + <span class="keycap">A</span> → <span class="keycap">Ctrl</span> + <span class="keycap">C</span> 로 전체를 복사하세요.</li>
+    </ul>
+
+    <h3 class="sectionh">잘 쓰는 요령</h3>
+    <ul>
+      <li><b>안 산 것도 기록하세요.</b> "고민만 하고 안 함"이 나중에 가장 값진 데이터가 됩니다.</li>
+      <li><b>반증 신호는 숫자나 사건으로 적으세요.</b> "느낌이 이상하면"이 아니라 "영업이익률이 X% 아래로 떨어지면"처럼요. 이 칸이 비어 있으면 나중에 맞았는지 틀렸는지 확인할 방법이 없습니다.</li>
+      <li><b>결과가 나오면 "매매 직후 감정"을 채워 넣으세요.</b> 이어서 '운/실력 4분면 매트릭스' 도구로 그 결정을 분류해보면 더 좋습니다.</li>
+      <li><b>한 달에 한 번 몰아서 읽어보세요.</b> 반복되는 감정 패턴이 눈에 들어오기 시작하면, 그때부터 이 기록이 자산이 됩니다.</li>
+    </ul>
+  </div>
+
+  <footer>
+    <div class="disc">
+      <b>본 콘텐츠는 투자 추천이 아닙니다.</b> 이 도구는 사용자가 입력한 기록을 브라우저에 저장·표시할 뿐이며, 매수·매도를 추천하거나 판단하지 않습니다. 최종 투자 판단은 본인의 재정 상황과 위험 성향에 따라 스스로 내려야 합니다.
+    </div>
+    <div class="src">근거 자료: 저널_누적로그·통합_저널(생각하는 투자자) · 멘탈모델 라이브러리 A4 반증 우선(포퍼) · A3 운과 실력 분리(모부신)</div>
+  </footer>
+
+</div>
+
+<script>
+  const STORAGE_KEY = 'sys_decision_journal_entries_v1';
+
+  let storageAvailable = true;
+  try{
+    localStorage.setItem('__probe__','1');
+    localStorage.removeItem('__probe__');
+  }catch(e){ storageAvailable = false; }
+  let memoryStore = [];
+  if(!storageAvailable){ document.getElementById('storageWarn').style.display = 'block'; }
+
+  function loadEntries(){
+    if(!storageAvailable) return memoryStore;
+    try{
+      const raw = localStorage.getItem(STORAGE_KEY);
+      return raw ? JSON.parse(raw) : [];
+    }catch(e){ return memoryStore; }
+  }
+  function saveEntries(entries){
+    if(!storageAvailable){ memoryStore = entries; return; }
+    try{
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
+    }catch(e){ memoryStore = entries; }
+  }
+
+  function todayStr(){
+    const d = new Date();
+    const pad = n=>String(n).padStart(2,'0');
+    return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+  }
+  document.getElementById('f_date').value = todayStr();
+
+  document.getElementById('f_confidence').addEventListener('input', function(){
+    document.getElementById('f_confidenceVal').textContent = this.value+'%';
+  });
+  document.getElementById('f_impulse').addEventListener('input', function(){
+    document.getElementById('f_impulseVal').textContent = this.value;
+  });
+
+  function renderList(){
+    const entries = loadEntries();
+    const listEl = document.getElementById('entryList');
+    document.getElementById('entryStat').textContent = `총 ${entries.length}건 저장됨`;
+    if(entries.length===0){
+      listEl.innerHTML = '<div class="empty">아직 저장된 기록이 없습니다. 위에서 첫 기록을 작성해보세요.</div>';
+      return;
+    }
+    const sorted = entries.slice().sort((a,b)=>b.id-a.id);
+    listEl.innerHTML = sorted.map(e=>{
+      const confColor = e.confidence>=80 ? getVar('--sell') : e.confidence>=60 ? getVar('--hold') : getVar('--wait');
+      return `<div class="entrycard" data-id="${e.id}">
+        <div class="ehead">
+          <div>
+            <span class="etag" style="background:${confColor};color:#0e1119">확신도 ${e.confidence}%</span>
+            <span class="esubj">${escapeHtml(e.subject||'(제목 없음)')}</span>
+          </div>
+          <div class="edate">${e.date}</div>
+        </div>
+        <div class="erow"><b>결정:</b> ${escapeHtml(e.decision||'—')}</div>
+        <div class="erow"><b>근거:</b> ${escapeHtml(e.rationale||'—')}</div>
+        <div class="erow"><b>반증 신호:</b> ${escapeHtml(e.counter||'—')}</div>
+        <div class="erow"><b>매매 전 감정:</b> ${escapeHtml(e.preEmotion||'—')} (충동도 ${e.impulse}/10)</div>
+        <div class="erow"><b>매매 직후 감정:</b> ${escapeHtml(e.postEmotion||'(미작성)')}</div>
+        <div class="ebtns">
+          <button class="btn danger" onclick="deleteEntry(${e.id})">삭제</button>
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  function escapeHtml(str){
+    return String(str).replace(/[&<>"']/g, m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+  }
+  function getVar(name){ return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
+
+  window.deleteEntry = function(id){
+    let entries = loadEntries();
+    entries = entries.filter(e=>e.id!==id);
+    saveEntries(entries);
+    renderList();
+  };
+
+  document.getElementById('btnSave').addEventListener('click', function(){
+    const entry = {
+      id: Date.now(),
+      date: document.getElementById('f_date').value || todayStr(),
+      subject: document.getElementById('f_subject').value,
+      decision: document.getElementById('f_decision').value,
+      rationale: document.getElementById('f_rationale').value,
+      confidence: parseInt(document.getElementById('f_confidence').value),
+      counter: document.getElementById('f_counter').value,
+      preEmotion: document.getElementById('f_preEmotion').value,
+      impulse: parseInt(document.getElementById('f_impulse').value),
+      postEmotion: document.getElementById('f_postEmotion').value
+    };
+    if(!entry.decision){
+      alert('결정 내용을 입력해주세요.');
+      return;
+    }
+    const entries = loadEntries();
+    entries.push(entry);
+    saveEntries(entries);
+    renderList();
+    clearForm();
+  });
+
+  function clearForm(){
+    document.getElementById('f_subject').value = '';
+    document.getElementById('f_decision').value = '';
+    document.getElementById('f_rationale').value = '';
+    document.getElementById('f_confidence').value = 60;
+    document.getElementById('f_confidenceVal').textContent = '60%';
+    document.getElementById('f_counter').value = '';
+    document.getElementById('f_preEmotion').value = '';
+    document.getElementById('f_impulse').value = 3;
+    document.getElementById('f_impulseVal').textContent = '3';
+    document.getElementById('f_postEmotion').value = '';
+    document.getElementById('f_date').value = todayStr();
+  }
+  document.getElementById('btnClearForm').addEventListener('click', clearForm);
+
+  document.getElementById('btnClearAll').addEventListener('click', function(){
+    if(confirm('저장된 모든 기록을 삭제합니다. 계속하시겠습니까? (내보내기로 백업하지 않았다면 복구할 수 없습니다)')){
+      saveEntries([]);
+      renderList();
+    }
+  });
+
+  function exportJSON(){
+    const entries = loadEntries();
+    return JSON.stringify(entries, null, 2);
+  }
+
+  document.getElementById('btnExport').addEventListener('click', function(){
+    try{
+      const data = exportJSON();
+      const blob = new Blob([data], {type:'application/json'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'decision_journal_backup_'+todayStr()+'.json';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }catch(e){
+      alert('다운로드에 실패했습니다. 아래 "클립보드로 복사"를 이용해보세요.');
+    }
+  });
+
+  document.getElementById('btnCopyExport').addEventListener('click', function(){
+    const data = exportJSON();
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(data).then(()=>alert('클립보드에 복사되었습니다.')).catch(()=>{
+        document.getElementById('f_import').value = data;
+        alert('클립보드 복사에 실패해 아래 가져오기 칸에 표시했습니다. 직접 복사해두세요.');
+      });
+    } else {
+      document.getElementById('f_import').value = data;
+      alert('이 브라우저는 클립보드 API를 지원하지 않아 아래 가져오기 칸에 표시했습니다. 직접 복사해두세요.');
+    }
+  });
+
+  // 붙여넣기가 중간에 잘렸는지 먼저 진단한다. 잘린 경우가 형식 오류의 대부분이다.
+  function parseBackup(raw){
+    try{
+      return { ok:true, data: JSON.parse(raw) };
+    }catch(e){
+      const head = raw.charAt(0);
+      const tail = raw.charAt(raw.length-1);
+      if(head === '[' && tail !== ']'){
+        return { ok:false, msg:
+          '붙여넣은 내용이 중간에 잘렸습니다.\n\n'
+          + '백업 JSON은 [ 로 시작해서 ] 로 끝나야 하는데, 마지막 글자가 "'+tail+'" 입니다.\n'
+          + '텍스트 칸 안을 클릭한 뒤 Ctrl+A → Ctrl+C 로 전체를 복사하거나,\n'
+          + '위의 "백업 JSON 파일 선택해서 불러오기"를 사용하세요.\n\n'
+          + '(원본 오류: '+e.message+')' };
+      }
+      return { ok:false, msg:'JSON 형식을 확인해주세요: '+e.message };
+    }
+  }
+
+  function applyImport(raw){
+    raw = String(raw == null ? '' : raw).trim();
+    if(!raw){ alert('불러올 내용이 없습니다.'); return; }
+
+    const parsed = parseBackup(raw);
+    if(!parsed.ok){ alert(parsed.msg); return; }
+
+    let imported = parsed.data;
+    if(!Array.isArray(imported)){
+      // 기록 1건만 복사해 온 경우도 받아준다
+      if(imported && typeof imported === 'object'){ imported = [imported]; }
+      else { alert('백업 형식이 아닙니다. 내보내기로 받은 JSON인지 확인해주세요.'); return; }
+    }
+    imported = imported.filter(e => e && typeof e === 'object');
+    if(!imported.length){ alert('불러올 기록이 없습니다.'); return; }
+
+    const existing = loadEntries();
+    const existingIds = new Set(existing.map(e=>e.id));
+    const add = [];
+    imported.forEach(function(e, i){
+      // id가 없는 기록은 전부 같은 것으로 취급돼 1건만 남으므로 새 id를 부여한다
+      if(e.id === undefined || e.id === null || e.id === ''){ e.id = Date.now() + i; }
+      if(existingIds.has(e.id)) return;
+      existingIds.add(e.id);
+      add.push(e);
+    });
+    saveEntries(existing.concat(add));
+    renderList();
+    alert(`${imported.length}건 중 신규 ${add.length}건을 불러왔습니다.`);
+  }
+
+  document.getElementById('btnImport').addEventListener('click', function(){
+    applyImport(document.getElementById('f_import').value);
+  });
+
+  document.getElementById('btnSelectAll').addEventListener('click', function(){
+    const ta = document.getElementById('f_import');
+    ta.focus();
+    ta.select();
+  });
+
+  document.getElementById('btnImportFile').addEventListener('click', function(){
+    document.getElementById('f_importFile').click();
+  });
+
+  document.getElementById('f_importFile').addEventListener('change', function(ev){
+    const file = ev.target.files && ev.target.files[0];
+    if(!file) return;
+    const reader = new FileReader();
+    reader.onload = function(){ applyImport(reader.result); };
+    reader.onerror = function(){ alert('파일을 읽지 못했습니다. 다시 시도해주세요.'); };
+    reader.readAsText(file, 'utf-8');
+    ev.target.value = ''; // 같은 파일을 다시 선택해도 동작하도록 초기화
+  });
+
+  renderList();
+</script>
+</body>
+</html>

@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>리밸런싱 스케줄러</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,900&family=Noto+Sans+KR:wght@300;400;500;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#0e1119; --panel:#161b27; --panel-2:#1d2434; --line:#2a3344;
+    --text:#e9e7df; --muted:#8a93a6; --gold:#c8a55b; --gold-dim:#9a7e44;
+    --buy:#3fb07a; --hold:#7fae5e; --sell:#e0a13f; --exit:#e0524f; --wait:#3f82d6;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:#0a0c12;color:var(--text);font-family:"Noto Sans KR",system-ui,sans-serif;line-height:1.55;padding:22px 14px 60px;-webkit-font-smoothing:antialiased}
+  .page{
+    width:794px;max-width:100%;margin:0 auto;background:var(--ink);
+    border:1px solid var(--line);border-radius:6px;padding:28px 30px 30px;
+    box-shadow:0 18px 60px rgba(0,0,0,.5);
+  }
+  .eyebrow{font-family:"IBM Plex Mono",monospace;font-size:10.5px;letter-spacing:.26em;text-transform:uppercase;color:var(--gold);margin-bottom:10px}
+  h1{font-family:"Fraunces",serif;font-weight:900;font-size:30px;line-height:1.08;letter-spacing:-.01em}
+  h1 small{display:block;font-weight:400;font-size:14px;font-style:italic;color:var(--muted);margin-top:6px}
+  .topmeta{margin-top:12px;display:flex;flex-wrap:wrap;gap:6px 18px;font-family:"IBM Plex Mono",monospace;font-size:11px;color:var(--muted)}
+  .topmeta b{color:var(--text);font-weight:500}
+  .warn{margin-top:14px;border:1px solid var(--gold-dim);border-radius:5px;background:rgba(200,165,91,.08);padding:10px 13px;font-size:12.5px;color:#e9d9b4}
+  .warn b{color:var(--gold)}
+
+  .modulehead{margin-top:34px;padding-top:20px;border-top:2px solid var(--line)}
+  .modulehead:first-of-type{margin-top:22px}
+  .modulehead .eyebrow2{font-family:"IBM Plex Mono",monospace;font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold-dim);margin-bottom:6px}
+  .modulehead h2.mtitle{font-family:"Fraunces",serif;font-size:22px;font-weight:700}
+  .modulehead .msub{font-size:13px;color:var(--muted);margin-top:4px}
+
+  .field{margin-bottom:15px}
+  .field label{display:block;font-size:12.5px;font-weight:500;margin-bottom:5px}
+  .field label .w{font-family:"IBM Plex Mono",monospace;font-size:10px;color:var(--gold-dim);margin-left:6px}
+  .fieldrow3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
+  input[type=text], input[type=date], input[type=number], select{
+    width:100%;background:var(--panel-2);color:var(--text);border:1px solid var(--line);
+    border-radius:5px;padding:9px 11px;font-family:"IBM Plex Mono",monospace;font-size:13px;
+  }
+  select{
+    appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--gold) 50%),linear-gradient(135deg,var(--gold) 50%,transparent 50%);
+    background-position:calc(100% - 16px) 17px,calc(100% - 11px) 17px;background-size:5px 5px,5px 5px;background-repeat:no-repeat;
+  }
+  input:focus, select:focus{outline:2px solid var(--gold-dim);outline-offset:1px}
+
+  .btn{
+    display:inline-block;font-family:"IBM Plex Mono",monospace;font-size:12px;font-weight:600;
+    padding:9px 16px;border-radius:5px;border:1px solid var(--line);background:var(--panel-2);
+    color:var(--text);cursor:pointer;letter-spacing:.03em;
+  }
+  .btn.primary{background:var(--gold);color:#0e1119;border-color:var(--gold)}
+  .btn:hover{filter:brightness(1.1)}
+  .btnrow{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
+
+  .badge{margin-top:16px;border:1px solid var(--line);border-radius:6px;background:var(--panel);padding:16px 18px;text-align:center}
+  .badge .stage{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.18em;color:var(--muted)}
+  .zoneName{font-family:"Fraunces",serif;font-weight:900;font-size:24px;margin:5px 0 3px}
+  .zoneSub{font-size:13px;color:var(--muted)}
+  .conf{margin-top:9px;font-family:"IBM Plex Mono",monospace;font-size:10.5px;color:var(--gold-dim)}
+
+  .actions{margin-top:20px}
+  .actionCard{border:1px solid var(--line);border-left-width:4px;border-radius:6px;background:var(--panel);padding:16px 18px}
+  .actSummary{font-size:13.5px;color:#d7d4cb;margin-bottom:11px}
+  .actSummary b{color:var(--gold);font-weight:500}
+  .actList{list-style:none}
+  .actList li{position:relative;padding:6px 0 6px 22px;font-size:12.5px;border-bottom:1px dashed var(--line)}
+  .actList li:last-child{border-bottom:none}
+  .actList li::before{content:"";position:absolute;left:2px;top:13px;width:7px;height:7px;border-radius:50%;background:var(--gold)}
+  .actverb{display:inline-block;font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.1em;padding:3px 9px;border-radius:4px;margin-bottom:10px;font-weight:600}
+
+  .rowtable{width:100%;border-collapse:collapse;margin-top:14px;font-size:12.5px}
+  .rowtable th{font-family:"IBM Plex Mono",monospace;font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}
+  .rowtable td{padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+  .rowtable input{padding:6px 8px;font-size:12.5px}
+  .rowtable .devcell{font-family:"IBM Plex Mono",monospace;font-weight:600;text-align:right}
+  .rowtable .devcell.flag{color:var(--exit)}
+  .rowtable .devcell.ok{color:var(--buy)}
+
+  .usage{margin-top:26px}
+  .usage ol{padding-left:20px;font-size:12.5px;color:#d7d4cb}
+  .usage li{margin-bottom:6px}
+  .usage li b{color:var(--gold)}
+
+  footer{margin-top:30px;border-top:1px solid var(--line);padding-top:14px}
+  .disc{font-size:11px;color:var(--muted);line-height:1.7}
+  .disc b{color:var(--gold)}
+  .src{font-family:"IBM Plex Mono",monospace;font-size:10px;color:var(--gold-dim);margin-top:8px}
+
+  @media (max-width:720px){
+    .fieldrow3{grid-template-columns:1fr}
+    .page{padding:22px 18px}
+    .rowtable{font-size:11px}
+  }
+  @media print{
+    body{background:#fff;padding:0}
+    .page{box-shadow:none;border:none;width:100%}
+    @page{size:A4;margin:12mm}
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="eyebrow">Rebalancing Scheduler · Local-Save Tool</div>
+  <h1>리밸런싱 스케줄러
+    <small>정해진 주기(캘린더 방식)와 목표비중 이탈도(임계값 방식) 두 기준으로 지금 리밸런싱이 필요한지 확인합니다. 마지막 리밸런싱 일자는 저장되어 다음에 열어도 유지됩니다.</small>
+  </h1>
+  <div class="topmeta">
+    <span>저장 방식 = <b>이 브라우저의 로컬 저장소(localStorage)</b></span>
+    <span>판단 방식 = <b>날짜·비중 계산형</b></span>
+  </div>
+  <div class="warn"><b>중요:</b> 설정한 목표비중과 마지막 리밸런싱 일자는 <b>이 파일을 연 브라우저에만</b> 저장됩니다. 다른 브라우저나 다른 컴퓨터에서는 보이지 않고, 브라우저 데이터를 지우면 함께 사라질 수 있습니다.</div>
+  <div class="warn" id="storageWarn" style="display:none;border-color:var(--exit);color:#f0b8b6"><b>알림:</b> 이 브라우저 환경에서는 자동 저장이 지원되지 않아, 이번 세션에서만 값이 유지됩니다.</div>
+
+  <!-- ============ MODULE 1: 스케줄 추적 ============ -->
+  <div class="modulehead">
+    <div class="eyebrow2">Module 1 · Calendar-Based</div>
+    <h2 class="mtitle">다음 리밸런싱 예정일</h2>
+    <div class="msub">정기적으로(분기·반기·연간) 리밸런싱하는 캘린더 방식입니다.</div>
+  </div>
+
+  <div class="fieldrow3">
+    <div class="field">
+      <label>마지막 리밸런싱 일자</label>
+      <input type="date" id="lastDate">
+    </div>
+    <div class="field">
+      <label>주기</label>
+      <select id="period">
+        <option value="3">분기 (3개월)</option>
+        <option value="6" selected>반기 (6개월)</option>
+        <option value="12">연간 (12개월)</option>
+        <option value="custom">커스텀</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>커스텀 개월수 <span class="w">주기=커스텀일 때</span></label>
+      <input type="number" id="customMonths" value="4" min="1" step="1">
+    </div>
+  </div>
+
+  <div class="badge">
+    <div class="stage">다음 예정일까지</div>
+    <div class="zoneName" id="scheduleZone">계산 대기</div>
+    <div class="zoneSub" id="scheduleSub"></div>
+    <div class="conf" id="scheduleConf"></div>
+  </div>
+
+  <div class="btnrow">
+    <button class="btn primary" id="btnMarkDone">오늘 리밸런싱 완료로 기록</button>
+  </div>
+
+  <!-- ============ MODULE 2: 이탈도 체크 ============ -->
+  <div class="modulehead">
+    <div class="eyebrow2">Module 2 · Threshold-Based</div>
+    <h2 class="mtitle">목표비중 이탈도 체크</h2>
+    <div class="msub">가격 변동으로 실제 비중이 목표비중에서 얼마나 벗어났는지 확인하는 임계값 방식입니다.</div>
+  </div>
+
+  <div class="field">
+    <label>이탈 허용 임계값 <span class="w">%p</span></label>
+    <input type="number" id="threshold" value="5" min="0" step="0.5" style="max-width:140px">
+  </div>
+
+  <table class="rowtable">
+    <thead><tr><th>종목명</th><th>목표비중(%)</th><th>현재비중(%)</th><th>이탈폭(%p)</th></tr></thead>
+    <tbody id="rowBody"></tbody>
+  </table>
+
+  <div class="actions">
+    <h3 id="actHead" style="font-family:'Fraunces',serif;font-size:15px;font-weight:600;margin-bottom:10px;padding-bottom:7px;border-bottom:1px solid var(--line)">종합 판정</h3>
+    <div class="actionCard" id="actionCard">
+      <span class="actverb" id="actVerb"></span>
+      <div class="actSummary" id="actSummary"></div>
+      <ul class="actList" id="actList"></ul>
+    </div>
+  </div>
+
+  <div class="usage">
+    <h3 style="font-family:'Fraunces',serif;font-size:15px;font-weight:600;margin-bottom:10px;padding-bottom:7px;border-bottom:1px solid var(--line)">사용 방법</h3>
+    <ol>
+      <li><b>캘린더 방식과 임계값 방식 중 하나만 써도 되고, 둘을 함께 써도 됩니다.</b> 둘 중 하나라도 기준을 넘으면 리밸런싱을 고려해볼 시점입니다.</li>
+      <li><b>목표비중 합계는 현금 비중을 제외한 투자자산 내 비중으로 100%에 맞추는 것을 권장합니다.</b> 합계가 100%에서 크게 벗어나면 입력을 다시 확인하세요.</li>
+      <li><b>"오늘 리밸런싱 완료로 기록" 버튼을 누르면 마지막 일자가 오늘로 갱신되고 다음 예정일이 자동으로 다시 계산됩니다.</b></li>
+      <li><b>이탈폭이 임계값을 넘었다고 반드시 즉시 매매해야 하는 것은 아닙니다.</b> 세금·수수료 등 리밸런싱 비용과 이탈 폭을 함께 고려해 판단하세요.</li>
+    </ol>
+  </div>
+
+  <footer>
+    <div class="disc">
+      <b>본 콘텐츠는 투자 추천이 아닙니다.</b> 이 도구는 사용자가 입력한 날짜·비중 데이터를 기준으로 리밸런싱 시점을 참고용으로 안내할 뿐이며, 특정 종목의 매수·매도를 추천하지 않습니다. 최종 투자 판단은 본인의 재정 상황과 위험 성향에 따라 스스로 내려야 합니다.
+    </div>
+    <div class="src">근거 자료: 캘린더 리밸런싱·임계값(threshold) 리밸런싱 — 포트폴리오 관리 일반 원칙 · 나의 투자헌법(계좌 비중 상한)</div>
+  </footer>
+
+</div>
+
+<script>
+  function getVar(name){ return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
+
+  let storageAvailable = true;
+  try{ localStorage.setItem('__probe__','1'); localStorage.removeItem('__probe__'); }catch(e){ storageAvailable = false; }
+  if(!storageAvailable){ document.getElementById('storageWarn').style.display = 'block'; }
+  let memSchedule = null;
+  let memRows = null;
+
+  function loadSchedule(){
+    if(!storageAvailable) return memSchedule;
+    try{ const raw = localStorage.getItem('sys_rebal_schedule_v1'); return raw?JSON.parse(raw):null; }catch(e){ return memSchedule; }
+  }
+  function saveSchedule(obj){
+    if(!storageAvailable){ memSchedule = obj; return; }
+    try{ localStorage.setItem('sys_rebal_schedule_v1', JSON.stringify(obj)); }catch(e){ memSchedule = obj; }
+  }
+  function loadRows(){
+    if(!storageAvailable) return memRows;
+    try{ const raw = localStorage.getItem('sys_rebal_rows_v1'); return raw?JSON.parse(raw):null; }catch(e){ return memRows; }
+  }
+  function saveRows(rows){
+    if(!storageAvailable){ memRows = rows; return; }
+    try{ localStorage.setItem('sys_rebal_rows_v1', JSON.stringify(rows)); }catch(e){ memRows = rows; }
+  }
+
+  function todayStr(){
+    const d = new Date();
+    const pad = n=>String(n).padStart(2,'0');
+    return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+  }
+
+  // ===== MODULE 1 init =====
+  const savedSchedule = loadSchedule();
+  document.getElementById('lastDate').value = (savedSchedule && savedSchedule.lastDate) || todayStr();
+  document.getElementById('period').value = (savedSchedule && savedSchedule.period) || '6';
+  document.getElementById('customMonths').value = (savedSchedule && savedSchedule.customMonths) || 4;
+
+  function computeSchedule(){
+    const lastDate = document.getElementById('lastDate').value;
+    const periodSel = document.getElementById('period').value;
+    const customMonths = parseInt(document.getElementById('customMonths').value) || 1;
+    const months = periodSel==='custom' ? customMonths : parseInt(periodSel);
+
+    saveSchedule({lastDate, period: periodSel, customMonths});
+
+    if(!lastDate){
+      document.getElementById('scheduleZone').textContent = '날짜 입력 필요';
+      return {dday: null};
+    }
+    const last = new Date(lastDate+'T00:00:00');
+    const next = new Date(last);
+    next.setMonth(next.getMonth()+months);
+    const today = new Date(todayStr()+'T00:00:00');
+    const ddayMs = next.getTime() - today.getTime();
+    const dday = Math.round(ddayMs/(24*60*60*1000));
+
+    const pad = n=>String(n).padStart(2,'0');
+    const nextStr = `${next.getFullYear()}-${pad(next.getMonth()+1)}-${pad(next.getDate())}`;
+
+    if(dday <= 0){
+      document.getElementById('scheduleZone').textContent = '예정일 도래 (D+'+Math.abs(dday)+')';
+      document.getElementById('scheduleSub').textContent = '다음 예정일: '+nextStr+' — 이미 지났습니다';
+    } else {
+      document.getElementById('scheduleZone').textContent = 'D-'+dday;
+      document.getElementById('scheduleSub').textContent = '다음 예정일: '+nextStr;
+    }
+    document.getElementById('scheduleConf').textContent = `마지막 리밸런싱 ${lastDate} · 주기 ${months}개월`;
+    return {dday};
+  }
+
+  document.getElementById('btnMarkDone').addEventListener('click', function(){
+    document.getElementById('lastDate').value = todayStr();
+    compute();
+  });
+
+  // ===== MODULE 2: 이탈도 체크 =====
+  const DEFAULT_ROWS = [
+    {name:"삼성전자", target:35, current:38},
+    {name:"카카오", target:20, current:16},
+    {name:"NFC", target:25, current:27},
+    {name:"키다리스튜디오", target:20, current:19},
+    {name:"", target:"", current:""},
+    {name:"", target:"", current:""}
+  ];
+
+  (function buildRows(){
+    const rows = loadRows() || DEFAULT_ROWS;
+    document.getElementById('rowBody').innerHTML = rows.map((r,i)=>`
+      <tr>
+        <td><input type="text" id="rowName${i}" value="${r.name||''}" placeholder="종목명"></td>
+        <td><input type="number" id="rowTarget${i}" value="${r.target}" step="0.1" style="max-width:90px"></td>
+        <td><input type="number" id="rowCurrent${i}" value="${r.current}" step="0.1" style="max-width:90px"></td>
+        <td class="devcell" id="rowDev${i}">—</td>
+      </tr>`).join('');
+  })();
+
+  function computeRows(){
+    const threshold = parseFloat(document.getElementById('threshold').value) || 0;
+    const rows = [];
+    let flagCount = 0;
+    let targetSum = 0;
+    for(let i=0;i<6;i++){
+      const nameEl = document.getElementById('rowName'+i);
+      if(!nameEl) continue;
+      const name = nameEl.value;
+      const target = parseFloat(document.getElementById('rowTarget'+i).value);
+      const current = parseFloat(document.getElementById('rowCurrent'+i).value);
+      rows.push({name, target: nameEl.value?target:'', current: nameEl.value?current:''});
+      const devEl = document.getElementById('rowDev'+i);
+      if(!name || isNaN(target) || isNaN(current)){
+        devEl.textContent = '—';
+        devEl.className = 'devcell';
+        continue;
+      }
+      targetSum += target;
+      const dev = current - target;
+      const flagged = Math.abs(dev) > threshold;
+      if(flagged) flagCount++;
+      devEl.textContent = (dev>=0?'+':'')+dev.toFixed(1)+'%p'+(flagged?' ⚠':'');
+      devEl.className = 'devcell '+(flagged?'flag':'ok');
+    }
+    saveRows(rows);
+    return {flagCount, targetSum};
+  }
+
+  function compute(){
+    const scheduleResult = computeSchedule();
+    const rowResult = computeRows();
+
+    const card = document.getElementById('actionCard');
+    const v = document.getElementById('actVerb');
+    let verdict;
+    const dday = scheduleResult.dday;
+    const dueByCalendar = dday!==null && dday<=0;
+    const nearCalendar = dday!==null && dday>0 && dday<=7;
+    const dueByThreshold = rowResult.flagCount > 0;
+
+    if(dueByCalendar || dueByThreshold){
+      verdict = {name:"리밸런싱 필요", color:"var(--exit)", verb:"실행 검토",
+        summary:`${dueByCalendar?'예정일이 도래했고, ':''}${dueByThreshold?`${rowResult.flagCount}개 종목이 이탈 허용 임계값을 초과했습니다.`:''} 리밸런싱을 검토할 시점입니다.`,
+        acts:["이탈폭이 큰 종목부터 목표비중 방향으로 조정하는 것을 고려해보세요.","세금·수수료 등 리밸런싱 비용도 함께 고려하세요.","리밸런싱 실행 후 '오늘 리밸런싱 완료로 기록' 버튼을 눌러 다음 일정을 갱신하세요."]};
+    } else if(nearCalendar){
+      verdict = {name:"관찰", color:"var(--sell)", verb:"관찰",
+        summary:`예정일이 ${dday}일 남았습니다. 아직 이탈 임계값을 넘은 종목은 없지만, 다가오는 일정을 준비하세요.`,
+        acts:["예정일 전에 목표비중을 다시 검토해보세요."]};
+    } else {
+      verdict = {name:"정상", color:"var(--buy)", verb:"정상",
+        summary:"캘린더 기준으로도, 이탈도 기준으로도 아직 리밸런싱이 필요하지 않습니다.",
+        acts:["현재 상태를 유지하고 다음 정기 점검 때 다시 확인하세요."]};
+    }
+    if(Math.abs(rowResult.targetSum-100) > 1 && rowResult.targetSum>0){
+      verdict.acts.unshift(`목표비중 합계가 ${rowResult.targetSum.toFixed(1)}%로 100%와 차이가 있습니다. 입력을 다시 확인해보세요.`);
+    }
+
+    card.style.borderLeftColor = getVar(verdict.color);
+    v.textContent = verdict.verb; v.style.background = getVar(verdict.color); v.style.color = '#0e1119';
+    document.getElementById('actSummary').innerHTML = verdict.summary;
+    document.getElementById('actList').innerHTML = verdict.acts.map(a=>'<li>'+a+'</li>').join('');
+    document.getElementById('actHead').textContent = '종합 판정 — '+verdict.name;
+  }
+
+  ['lastDate','period','customMonths','threshold'].forEach(id=>{
+    document.getElementById(id).addEventListener('input', compute);
+    document.getElementById(id).addEventListener('change', compute);
+  });
+  for(let i=0;i<6;i++){
+    ['rowName','rowTarget','rowCurrent'].forEach(prefix=>{
+      const el = document.getElementById(prefix+i);
+      if(el) el.addEventListener('input', compute);
+    });
+  }
+
+  compute();
+</script>
+</body>
+</html>

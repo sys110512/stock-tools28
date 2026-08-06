@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ROIC vs WACC 비교기</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,900&family=Noto+Sans+KR:wght@300;400;500;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#0e1119; --panel:#161b27; --panel-2:#1d2434; --line:#2a3344;
+    --text:#e9e7df; --muted:#8a93a6; --gold:#c8a55b; --gold-dim:#9a7e44;
+    --buy:#3fb07a; --hold:#7fae5e; --sell:#e0a13f; --exit:#e0524f; --wait:#3f82d6;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:#0a0c12;color:var(--text);font-family:"Noto Sans KR",system-ui,sans-serif;line-height:1.55;padding:22px 14px 60px;-webkit-font-smoothing:antialiased}
+  .page{
+    width:794px;max-width:100%;margin:0 auto;background:var(--ink);
+    border:1px solid var(--line);border-radius:6px;padding:28px 30px 30px;
+    box-shadow:0 18px 60px rgba(0,0,0,.5);
+  }
+  .num{font-family:"IBM Plex Mono",monospace;font-variant-numeric:tabular-nums}
+  .eyebrow{font-family:"IBM Plex Mono",monospace;font-size:10.5px;letter-spacing:.26em;text-transform:uppercase;color:var(--gold);margin-bottom:10px}
+  h1{font-family:"Fraunces",serif;font-weight:900;font-size:30px;line-height:1.08;letter-spacing:-.01em}
+  h1 small{display:block;font-weight:400;font-size:14px;font-style:italic;color:var(--muted);margin-top:6px}
+  .topmeta{margin-top:12px;display:flex;flex-wrap:wrap;gap:6px 18px;font-family:"IBM Plex Mono",monospace;font-size:11px;color:var(--muted)}
+  .topmeta b{color:var(--text);font-weight:500}
+
+  .legend{display:flex;gap:10px;margin:18px 0 4px;flex-wrap:wrap}
+  .chip{flex:1;min-width:220px;border:1px solid var(--line);border-radius:5px;padding:10px 13px;background:var(--panel)}
+  .chip .k{font-family:"IBM Plex Mono",monospace;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold)}
+  .chip .v{font-size:12.5px;color:var(--muted);margin-top:3px}
+  .chip .v b{color:var(--text);font-weight:500}
+
+  .main{display:grid;grid-template-columns:1fr 320px;gap:20px;margin-top:20px;align-items:start}
+
+  .inputs h2,.ref h2,.actions h2,.allphases h2,.usage h2{font-family:"Fraunces",serif;font-size:16px;font-weight:600;margin-bottom:10px;padding-bottom:7px;border-bottom:1px solid var(--line);display:flex;align-items:baseline;gap:10px}
+  .inputs h2 .tag{font-family:"IBM Plex Mono",monospace;font-size:10px;color:var(--gold-dim);letter-spacing:.1em}
+  .subhead{font-family:"IBM Plex Mono",monospace;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--gold-dim);margin:16px 0 8px}
+  .field{margin-bottom:15px}
+  .field label{display:block;font-size:12.5px;font-weight:500;margin-bottom:5px}
+  .field label .w{font-family:"IBM Plex Mono",monospace;font-size:10px;color:var(--gold-dim);margin-left:6px}
+  input[type=range]{width:100%;accent-color:var(--gold);height:4px;cursor:pointer}
+  input[type=number]{
+    width:100%;background:var(--panel-2);color:var(--text);border:1px solid var(--line);
+    border-radius:5px;padding:9px 11px;font-family:"IBM Plex Mono",monospace;font-size:14px;
+  }
+  input[type=number]:focus{outline:2px solid var(--gold-dim);outline-offset:1px}
+  .rangeval{display:flex;justify-content:space-between;font-family:"IBM Plex Mono",monospace;font-size:12px;color:var(--gold);margin-top:4px}
+  .hint{font-family:"IBM Plex Mono",monospace;font-size:10.5px;color:var(--muted);margin-top:4px}
+  .hint b{color:var(--gold)}
+  .divider{border-top:1px dashed var(--line);margin:16px 0}
+
+  .result{position:sticky;top:14px}
+  .gauge-wrap{border:1px solid var(--line);border-radius:6px;background:radial-gradient(120% 90% at 50% 10%,#1b2233 0%,#11151f 72%);padding:14px 10px 6px}
+  .gauge-svg{width:100%;height:auto;display:block}
+  .gz{font-family:"IBM Plex Mono",monospace;font-size:10px;fill:var(--muted)}
+  .gnum{font-family:"Fraunces",serif;font-weight:900;font-size:30px}
+
+  .badge{margin-top:12px;border:1px solid var(--line);border-radius:6px;background:var(--panel);padding:14px 15px;text-align:center}
+  .badge .stage{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.18em;color:var(--muted)}
+  #zoneName{font-family:"Fraunces",serif;font-weight:900;font-size:22px;margin:3px 0 2px}
+  #zoneSub{font-size:12.5px;color:var(--muted)}
+  .conf{margin-top:9px;font-family:"IBM Plex Mono",monospace;font-size:10.5px;color:var(--gold-dim)}
+
+  .actions{margin-top:24px}
+  #actionCard{border:1px solid var(--line);border-left-width:4px;border-radius:6px;background:var(--panel);padding:18px 20px}
+  #actSummary{font-size:14px;color:#d7d4cb;margin-bottom:13px}
+  #actSummary b{color:var(--gold);font-weight:500}
+  #actList{list-style:none}
+  #actList li{position:relative;padding:6px 0 6px 22px;font-size:13px;border-bottom:1px dashed var(--line)}
+  #actList li:last-child{border-bottom:none}
+  #actList li::before{content:"";position:absolute;left:2px;top:13px;width:7px;height:7px;border-radius:50%;background:var(--gold)}
+  #actList li b{font-weight:700}
+  .actverb{display:inline-block;font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.1em;padding:3px 9px;border-radius:4px;margin-bottom:10px;font-weight:600}
+
+  .allphases{margin-top:24px}
+  .ptable{width:100%;border-collapse:collapse;border:1px solid var(--line);border-radius:6px;overflow:hidden;font-size:12px}
+  .ptable th,.ptable td{padding:8px 10px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+  .ptable th{font-family:"IBM Plex Mono",monospace;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);background:var(--panel-2)}
+  .ptable td:first-child{font-family:"IBM Plex Mono",monospace;font-weight:600;white-space:nowrap}
+  .ptable tr.activeRow td{background:rgba(200,165,91,.10)}
+  .pv{font-family:"IBM Plex Mono",monospace;font-size:10px;font-weight:600;padding:2px 6px;border-radius:3px;white-space:nowrap}
+
+  .usage{margin-top:24px}
+  .usage ol{padding-left:20px;font-size:13px;color:#d7d4cb}
+  .usage li{margin-bottom:8px}
+  .usage li b{color:var(--gold)}
+
+  .ref{margin-top:24px}
+  .refgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .refitem{border:1px solid var(--line);border-radius:5px;background:var(--panel);padding:9px 12px}
+  .refitem .rk{font-size:11px;color:var(--muted)}
+  .refitem .rv{font-family:"IBM Plex Mono",monospace;font-size:13px;font-weight:500;margin-top:2px}
+
+  footer{margin-top:24px;border-top:1px solid var(--line);padding-top:14px}
+  .disc{font-size:11px;color:var(--muted);line-height:1.7}
+  .disc b{color:var(--gold)}
+  .src{font-family:"IBM Plex Mono",monospace;font-size:10px;color:var(--gold-dim);margin-top:8px}
+
+  @media (max-width:720px){
+    .main{grid-template-columns:1fr}
+    .result{position:static}
+    .refgrid{grid-template-columns:1fr}
+    .page{padding:22px 18px}
+  }
+  @media print{
+    body{background:#fff;padding:0}
+    .page{box-shadow:none;border:none;width:100%}
+    @page{size:A4;margin:12mm}
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="eyebrow">Quality Investing · ROIC-WACC Spread Calculator</div>
+  <h1>ROIC vs WACC 비교기
+    <small>투하자본이익률(ROIC)이 자본비용(WACC)을 얼마나 상회하는지 계산합니다. 이 스프레드가 클수록, 사업이 자본을 재투자할 때마다 가치를 창출하는 구조라는 뜻입니다.</small>
+  </h1>
+  <div class="topmeta">
+    <span>산식 <b>스프레드 = ROIC − WACC</b></span>
+    <span>출처 = <b>「최고의 주식 퀄리티 투자」(#24)</b></span>
+    <span>WACC <b>= (E/V)×Re + (D/V)×Rd×(1−세율)</b></span>
+  </div>
+
+  <div class="legend">
+    <div class="chip">
+      <div class="k">ROIC > WACC일 때만 가치가 창출된다</div>
+      <div class="v">ROIC가 WACC보다 낮으면, 회사가 아무리 성장해도 <b>성장할수록 가치가 파괴</b>됩니다. 성장 자체는 좋고 나쁨이 없습니다 — 스프레드가 결정합니다.</div>
+    </div>
+    <div class="chip">
+      <div class="k">WACC는 대략치로 충분하다</div>
+      <div class="v">정밀한 CAPM 계산이 아니어도, <b>자기자본비용·타인자본비용의 대략적인 가중평균</b>만으로 방향성 판단에는 충분합니다.</div>
+    </div>
+  </div>
+
+  <div class="main">
+    <!-- INPUTS -->
+    <div class="inputs">
+      <h2>입력 항목 <span class="tag">직접 입력형</span></h2>
+
+      <div class="subhead">① ROIC 계산</div>
+      <div class="field">
+        <label>세후영업이익 (NOPAT) <span class="w">원</span></label>
+        <input type="number" id="nopat" value="1200" min="0" step="1">
+        <div class="hint">힌트: NOPAT = 영업이익 × (1 − 법인세율)</div>
+      </div>
+      <div class="field">
+        <label>투하자본 (Invested Capital) <span class="w">원</span></label>
+        <input type="number" id="investedCap" value="8000" min="1" step="1">
+        <div class="hint">힌트: 투하자본 ≈ 자기자본 + 이자부부채 − 현금성자산</div>
+      </div>
+
+      <div class="divider"></div>
+      <div class="subhead">② WACC 계산</div>
+      <div class="field">
+        <label>자기자본 비중 (E/V) <span class="w">%</span></label>
+        <input type="range" id="eRatio" min="0" max="100" value="70" step="5">
+        <div class="rangeval"><span>0%</span><span id="eRatioVal" class="num">70%</span><span>100%</span></div>
+      </div>
+      <div class="field">
+        <label>자기자본비용 (Re) <span class="w">%</span></label>
+        <input type="number" id="re" value="9" min="0" step="0.1">
+        <div class="hint">힌트: 무위험수익률 + 베타 × 시장리스크프리미엄, 또는 대략 8~12% 참고</div>
+      </div>
+      <div class="field">
+        <label>세전 타인자본비용 (Rd) <span class="w">%</span></label>
+        <input type="number" id="rd" value="5" min="0" step="0.1">
+        <div class="hint">힌트: 회사의 <b>평균 차입금리</b> (사업보고서 차입금 명세 참고)</div>
+      </div>
+      <div class="field">
+        <label>법인세율 <span class="w">%</span></label>
+        <input type="number" id="tax" value="22" min="0" max="50" step="1">
+      </div>
+    </div>
+
+    <!-- GAUGE + RESULT -->
+    <div class="result">
+      <div class="gauge-wrap">
+        <svg class="gauge-svg" viewBox="0 0 320 220" role="img" aria-label="ROIC-WACC 스프레드 게이지">
+          <path id="arcBg" d="M 30 190 A 130 130 0 0 1 290 190" fill="none" stroke="#2a3344" stroke-width="18" stroke-linecap="round"/>
+          <path id="arcFill" d="M 30 190 A 130 130 0 0 1 290 190" fill="none" stroke="#3fb07a" stroke-width="18" stroke-linecap="round" stroke-dasharray="0 408"/>
+          <line id="needle" x1="160" y1="190" x2="160" y2="80" stroke="#c8a55b" stroke-width="3"/>
+          <circle cx="160" cy="190" r="7" fill="#c8a55b" stroke="#0e1119" stroke-width="1.6"/>
+          <text x="30" y="210" class="gz">-5%p</text>
+          <text x="290" y="210" class="gz" text-anchor="end">+20%p+</text>
+          <text x="160" y="150" text-anchor="middle" class="gnum" id="gaugeNum" fill="#e9e7df">0%p</text>
+        </svg>
+      </div>
+      <div class="badge">
+        <div class="stage">가치창출 스프레드 (ROIC − WACC)</div>
+        <div id="zoneName">계산 대기</div>
+        <div id="zoneSub">입력값을 조정하세요</div>
+        <div class="conf" id="conf"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ACTION CARD -->
+  <div class="actions">
+    <h2 id="actHead">진단 결과 · 점검 포인트</h2>
+    <div id="actionCard">
+      <span class="actverb" id="actVerb"></span>
+      <div id="actSummary"></div>
+      <ul id="actList"></ul>
+    </div>
+  </div>
+
+  <!-- ZONE REFERENCE TABLE -->
+  <div class="allphases">
+    <h2>스프레드 구간별 특성</h2>
+    <table class="ptable">
+      <thead><tr><th>구간</th><th>스프레드 범위</th><th>특성 · 점검포인트</th></tr></thead>
+      <tbody id="ptbody"></tbody>
+    </table>
+  </div>
+
+  <!-- USAGE -->
+  <div class="usage">
+    <h2>사용 방법</h2>
+    <div class="usagenote" style="font-size:12px;color:#8a93a6;margin-bottom:10px;line-height:1.7">입력값은 <b style="color:#c8a55b">저장되지 않습니다</b>. 새로고침하거나 창을 닫으면 초기화되니, 남겨야 할 결과는 화면을 캡처하거나 따로 기록해두세요.</div>
+    <ol>
+      <li><b>NOPAT과 투하자본을 입력해 ROIC를 계산합니다.</b> 사업보고서의 영업이익에 (1−법인세율)을 곱해 NOPAT을 구하고, 투하자본은 자기자본+이자부부채−현금성자산으로 근사합니다.</li>
+      <li><b>자본구조와 자본비용을 입력해 WACC를 계산합니다.</b> 정밀할 필요 없이, 대략적인 자기자본비용·타인자본비용이면 충분합니다.</li>
+      <li><b>게이지에 표시된 스프레드(ROIC−WACC)를 확인합니다.</b> 이 스프레드가 양수이고 클수록, 회사가 재투자할 때마다 가치가 창출되는 구조입니다.</li>
+      <li><b>스프레드가 음수라면, 성장이 오히려 가치를 파괴하고 있다는 신호일 수 있습니다.</b> 매출 성장을 좋게만 보지 말고 이 스프레드와 함께 해석하세요.</li>
+      <li><b>이 결과는 검증할 가설입니다.</b> ROIC·WACC 추정에 사용된 가정(투하자본 정의, 자본비용 추정치)이 달라지면 결과도 크게 바뀔 수 있습니다.</li>
+    </ol>
+  </div>
+
+  <!-- REFERENCE -->
+  <div class="ref">
+    <h2>참고: 산출 지표</h2>
+    <div class="refgrid">
+      <div class="refitem"><div class="rk">ROIC</div><div class="rv" id="refROIC">—</div></div>
+      <div class="refitem"><div class="rk">WACC</div><div class="rv" id="refWACC">—</div></div>
+      <div class="refitem"><div class="rk">스프레드 (ROIC − WACC)</div><div class="rv" id="refSpread">—</div></div>
+      <div class="refitem"><div class="rk">타인자본 비중 (D/V)</div><div class="rv" id="refDRatio">—</div></div>
+    </div>
+  </div>
+
+  <footer>
+    <div class="disc">
+      <b>본 콘텐츠는 투자 추천이 아닙니다.</b> 이 계산기는 사용자가 입력한 NOPAT·투하자본·자본비용 추정치를 전제로 산술적 스프레드를 계산할 뿐이며, 각 입력값 추정 방법에 따라 결과가 크게 달라질 수 있습니다. 산출된 스프레드는 "저평가·고평가" 판단이나 매수·매도 신호가 아니라 <b>검증할 가설</b>이며, 최종 투자 판단은 본인의 재정 상황과 위험 성향에 따라 스스로 내려야 합니다.
+    </div>
+    <div class="src">근거 자료: 로렌스 커닝햄 외, 「최고의 주식 퀄리티 투자」(#24, ROIC가 WACC를 장기 상회하는 가치 창출형 기업)</div>
+  </footer>
+
+</div>
+
+<script>
+  const ZONES = [
+    {key:"destroy", lo:-999, hi:0, name:"가치 파괴", sub:"자본비용도 못 버는 구조", color:"var(--exit)", verb:"성장=가치파괴",
+      summary:"ROIC가 <b>WACC보다 낮습니다.</b> 이 구조에서는 매출이 성장할수록 오히려 기업가치가 훼손될 수 있습니다.",
+      acts:["<b>성장성 지표(매출 증가율 등)를 좋게만 보지 말 것.</b> 이 스프레드가 음수라면 성장 자체가 리스크.",
+            "<b>ROIC 개선 여지(원가구조, 자산효율성)가 있는지</b> 확인.",
+            "<b>WACC 추정이 지나치게 높게 잡히지 않았는지</b>도 함께 재검토."]},
+    {key:"tiny", lo:0, hi:3, name:"미미한 창출", sub:"자본비용 겨우 상회", color:"var(--wait)", verb:"관찰",
+      summary:"스프레드가 <b>양수지만 매우 작습니다.</b> 추정 오차 범위 안에 있을 가능성이 있습니다.",
+      acts:["<b>ROIC·WACC 추정의 민감도</b>(가정 변화 시 결과)를 확인.",
+            "<b>업종 평균 스프레드와 비교</b>해 상대적 위치를 점검.",
+            "<b>추가 자본 투입(설비투자 등) 계획이 이 스프레드를 개선할지</b> 확인."]},
+    {key:"reasonable", lo:3, hi:7, name:"합리적 가치창출", sub:"표준 구간", color:"var(--hold)", verb:"표준 구간",
+      summary:"스프레드가 <b>합리적인 표준 구간</b>에 있습니다. 재투자가 가치를 창출하는 구조입니다.",
+      acts:["<b>이 스프레드가 몇 년째 유지되고 있는지</b> 과거 추이를 확인.",
+            "<b>경쟁 심화로 스프레드가 축소될 요인이 있는지</b> 점검.",
+            "<b>재투자 여력(추가 CAPEX 계획)이 있는지</b> 사업보고서에서 확인."]},
+    {key:"strong", lo:7, hi:15, name:"우수한 가치창출", sub:"경제적 해자 가능성", color:"var(--buy)", verb:"해자 가능성",
+      summary:"스프레드가 <b>우수한 수준</b>입니다. 지속된다면 경제적 해자(진입장벽)가 존재할 가능성을 시사합니다.",
+      acts:["<b>이 스프레드를 만드는 원천(브랜드, 네트워크효과, 원가우위 등)을 구체적으로 설명</b>할 수 있는지 자문.",
+            "<b>재투자할 곳(신규 설비·M&A)이 충분히 남아있는지</b> — 없다면 배당·자사주매입이 더 나을 수 있음.",
+            "<b>동종업계 대비 스프레드 격차</b>를 별도로 비교."]},
+    {key:"extreme", lo:15, hi:999, name:"매우 높음", sub:"재검증 필요", color:"var(--sell)", verb:"입력값 재검증",
+      summary:"스프레드가 <b>비정상적으로 높게</b> 산출되었습니다. 투하자본 정의나 NOPAT 산출에 오류가 없는지 우선 점검하세요.",
+      acts:["<b>투하자본 계산에서 무형자산·리스자산 누락 등이 없는지</b> 재확인.",
+            "<b>일회성 이익이 NOPAT에 섞여 있지 않은지</b> 확인.",
+            "<b>이 정도 스프레드가 지속 가능한 구조적 이유가 있는지</b>, 아니면 일시적 현상인지 구분."]}
+  ];
+
+  function findZone(pct){
+    return ZONES.find(z => pct > z.lo && pct <= z.hi) || (pct<=-999 ? ZONES[0] : ZONES[ZONES.length-1]);
+  }
+  function getVar(name){
+    return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  }
+
+  function compute(){
+    const nopat = parseFloat(document.getElementById('nopat').value) || 0;
+    const ic = parseFloat(document.getElementById('investedCap').value) || 0.0001;
+    const eRatioPct = parseFloat(document.getElementById('eRatio').value);
+    document.getElementById('eRatioVal').textContent = eRatioPct+'%';
+    const re = parseFloat(document.getElementById('re').value) || 0;
+    const rd = parseFloat(document.getElementById('rd').value) || 0;
+    const tax = parseFloat(document.getElementById('tax').value) || 0;
+
+    const roic = (nopat/ic)*100;
+    const eFrac = eRatioPct/100;
+    const dFrac = 1-eFrac;
+    const wacc = eFrac*re + dFrac*rd*(1-tax/100);
+    const spread = roic - wacc;
+
+    document.getElementById('refROIC').textContent = roic.toFixed(2)+'%';
+    document.getElementById('refWACC').textContent = wacc.toFixed(2)+'%';
+    document.getElementById('refSpread').textContent = (spread>=0?'+':'')+spread.toFixed(2)+'%p';
+    document.getElementById('refDRatio').textContent = (dFrac*100).toFixed(0)+'%';
+
+    render(spread, roic, wacc);
+  }
+
+  function render(spread, roic, wacc){
+    const clamped = Math.max(-5, Math.min(spread, 20));
+    const gaugeNum = document.getElementById('gaugeNum');
+    gaugeNum.textContent = (spread>=0?'+':'')+spread.toFixed(1)+'%p';
+    gaugeNum.setAttribute('fill', spread<=0 ? getVar('--exit') : '#e9e7df');
+
+    const totalLen = 408;
+    const frac = (clamped+5)/25;
+    const fillLen = totalLen*Math.max(0,Math.min(frac,1));
+    const arcFill = document.getElementById('arcFill');
+    arcFill.setAttribute('stroke-dasharray', fillLen.toFixed(1)+' '+totalLen);
+    const zone = findZone(spread);
+    arcFill.setAttribute('stroke', getVar(zone.color));
+
+    const angle = -90 + (Math.max(0,Math.min(frac,1))*180);
+    document.getElementById('needle').setAttribute('transform', `rotate(${angle} 160 190)`);
+
+    document.getElementById('zoneName').textContent = zone.name;
+    document.getElementById('zoneSub').textContent = zone.sub;
+    document.getElementById('conf').textContent = `ROIC ${roic.toFixed(1)}% · WACC ${wacc.toFixed(1)}% · 스프레드 ${(spread>=0?'+':'')}${spread.toFixed(1)}%p`;
+
+    const card = document.getElementById('actionCard');
+    const col = getVar(zone.color);
+    card.style.borderLeftColor = col;
+    const v = document.getElementById('actVerb');
+    v.textContent = zone.verb; v.style.background = col; v.style.color = '#0e1119';
+    document.getElementById('actHead').textContent = '진단 결과 · 점검 포인트 — '+zone.name;
+    document.getElementById('actSummary').innerHTML = zone.summary;
+    document.getElementById('actList').innerHTML = zone.acts.map(a=>'<li>'+a+'</li>').join('');
+
+    document.querySelectorAll('#ptbody tr').forEach(tr=>tr.classList.toggle('activeRow', tr.dataset.z===zone.key));
+  }
+
+  (function buildTable(){
+    document.getElementById('ptbody').innerHTML = ZONES.map(z=>{
+      const col = getVar(z.color);
+      const range = z.lo<=-999 ? `스프레드 ≤ 0%p` : (z.hi>=999 ? `스프레드 > ${z.lo}%p` : `${z.lo}%p < 스프레드 ≤ ${z.hi}%p`);
+      return `<tr data-z="${z.key}"><td>${z.name}</td><td>${range}</td>
+        <td><span class="pv" style="background:${col};color:#0e1119">${z.verb}</span> ${z.sub}</td></tr>`;
+    }).join('');
+  })();
+
+  ['nopat','investedCap','eRatio','re','rd','tax'].forEach(id=>document.getElementById(id).addEventListener('input', compute));
+  compute();
+</script>
+</body>
+</html>

@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>이동평균선 돌파 스크리너 (스테이지 분석)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,900&family=Noto+Sans+KR:wght@300;400;500;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#0e1119; --panel:#161b27; --panel-2:#1d2434; --line:#2a3344;
+    --text:#e9e7df; --muted:#8a93a6; --gold:#c8a55b; --gold-dim:#9a7e44;
+    --buy:#3fb07a; --hold:#7fae5e; --sell:#e0a13f; --exit:#e0524f; --wait:#3f82d6;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:#0a0c12;color:var(--text);font-family:"Noto Sans KR",system-ui,sans-serif;line-height:1.55;padding:22px 14px 60px;-webkit-font-smoothing:antialiased}
+  .page{
+    width:794px;max-width:100%;margin:0 auto;background:var(--ink);
+    border:1px solid var(--line);border-radius:6px;padding:28px 30px 30px;
+    box-shadow:0 18px 60px rgba(0,0,0,.5);
+  }
+  .num{font-family:"IBM Plex Mono",monospace;font-variant-numeric:tabular-nums}
+  .eyebrow{font-family:"IBM Plex Mono",monospace;font-size:10.5px;letter-spacing:.26em;text-transform:uppercase;color:var(--gold);margin-bottom:10px}
+  h1{font-family:"Fraunces",serif;font-weight:900;font-size:30px;line-height:1.08;letter-spacing:-.01em}
+  h1 small{display:block;font-weight:400;font-size:14px;font-style:italic;color:var(--muted);margin-top:6px}
+  .topmeta{margin-top:12px;display:flex;flex-wrap:wrap;gap:6px 18px;font-family:"IBM Plex Mono",monospace;font-size:11px;color:var(--muted)}
+  .topmeta b{color:var(--text);font-weight:500}
+  .warn{margin-top:14px;border:1px solid var(--exit);border-radius:5px;background:rgba(224,82,79,.08);padding:10px 13px;font-size:12.5px;color:#f0b8b6}
+  .warn b{color:var(--exit)}
+
+  .legend{display:flex;gap:10px;margin:18px 0 4px;flex-wrap:wrap}
+  .chip{flex:1;min-width:220px;border:1px solid var(--line);border-radius:5px;padding:10px 13px;background:var(--panel)}
+  .chip .k{font-family:"IBM Plex Mono",monospace;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold)}
+  .chip .v{font-size:12.5px;color:var(--muted);margin-top:3px}
+  .chip .v b{color:var(--text);font-weight:500}
+
+  .main{display:grid;grid-template-columns:1fr 320px;gap:20px;margin-top:20px;align-items:start}
+
+  .inputs h2,.ref h2,.actions h2,.allphases h2,.usage h2{font-family:"Fraunces",serif;font-size:16px;font-weight:600;margin-bottom:10px;padding-bottom:7px;border-bottom:1px solid var(--line);display:flex;align-items:baseline;gap:10px}
+  .inputs h2 .tag{font-family:"IBM Plex Mono",monospace;font-size:10px;color:var(--gold-dim);letter-spacing:.1em}
+  .field{margin-bottom:15px}
+  .field label{display:block;font-size:12.5px;font-weight:500;margin-bottom:5px}
+  .field label .w{font-family:"IBM Plex Mono",monospace;font-size:10px;color:var(--gold-dim);margin-left:6px}
+  select, input[type=number]{
+    width:100%;background:var(--panel-2);color:var(--text);border:1px solid var(--line);
+    border-radius:5px;padding:9px 11px;font-family:"IBM Plex Mono",monospace;font-size:13px;cursor:pointer;
+  }
+  input[type=number]{cursor:text}
+  select{
+    appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--gold) 50%),linear-gradient(135deg,var(--gold) 50%,transparent 50%);
+    background-position:calc(100% - 16px) 17px,calc(100% - 11px) 17px;background-size:5px 5px,5px 5px;background-repeat:no-repeat;
+  }
+  select:focus, input:focus{outline:2px solid var(--gold-dim);outline-offset:1px}
+  .hint{font-family:"IBM Plex Mono",monospace;font-size:10.5px;color:var(--muted);margin-top:4px}
+  .hint b{color:var(--gold)}
+
+  .result{position:sticky;top:14px}
+  .stage-wrap{border:1px solid var(--line);border-radius:6px;background:radial-gradient(120% 90% at 50% 10%,#1b2233 0%,#11151f 72%);padding:18px 16px}
+  .stagebar{display:flex;gap:4px;height:44px}
+  .stagebar .seg{flex:1;border-radius:4px;display:flex;align-items:center;justify-content:center;font-family:"IBM Plex Mono",monospace;font-size:12px;font-weight:700;color:var(--muted);background:var(--panel-2);border:1px solid var(--line);transition:all .2s}
+  .stagebar .seg.active{color:#0e1119}
+
+  .badge{margin-top:14px;border:1px solid var(--line);border-radius:6px;background:var(--panel);padding:14px 15px;text-align:center}
+  .badge .stagelabel{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.18em;color:var(--muted)}
+  #zoneName{font-family:"Fraunces",serif;font-weight:900;font-size:22px;margin:3px 0 2px}
+  #zoneSub{font-size:12.5px;color:var(--muted)}
+  .conf{margin-top:9px;font-family:"IBM Plex Mono",monospace;font-size:10.5px;color:var(--gold-dim)}
+
+  .actions{margin-top:24px}
+  #actionCard{border:1px solid var(--line);border-left-width:4px;border-radius:6px;background:var(--panel);padding:18px 20px}
+  #actSummary{font-size:14px;color:#d7d4cb;margin-bottom:13px}
+  #actSummary b{color:var(--gold);font-weight:500}
+  #actList{list-style:none}
+  #actList li{position:relative;padding:6px 0 6px 22px;font-size:13px;border-bottom:1px dashed var(--line)}
+  #actList li:last-child{border-bottom:none}
+  #actList li::before{content:"";position:absolute;left:2px;top:13px;width:7px;height:7px;border-radius:50%;background:var(--gold)}
+  #actList li b{font-weight:700}
+  .actverb{display:inline-block;font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.1em;padding:3px 9px;border-radius:4px;margin-bottom:10px;font-weight:600}
+
+  .allphases{margin-top:24px}
+  .ptable{width:100%;border-collapse:collapse;border:1px solid var(--line);border-radius:6px;overflow:hidden;font-size:12px}
+  .ptable th,.ptable td{padding:8px 10px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+  .ptable th{font-family:"IBM Plex Mono",monospace;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);background:var(--panel-2)}
+  .ptable td:first-child{font-family:"IBM Plex Mono",monospace;font-weight:600;white-space:nowrap}
+  .ptable tr.activeRow td{background:rgba(200,165,91,.10)}
+  .pv{font-family:"IBM Plex Mono",monospace;font-size:10px;font-weight:600;padding:2px 6px;border-radius:3px;white-space:nowrap}
+
+  .usage{margin-top:24px}
+  .usage ol{padding-left:20px;font-size:13px;color:#d7d4cb}
+  .usage li{margin-bottom:8px}
+  .usage li b{color:var(--gold)}
+
+  .ref{margin-top:24px}
+  .refgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .refitem{border:1px solid var(--line);border-radius:5px;background:var(--panel);padding:9px 12px}
+  .refitem .rk{font-size:11px;color:var(--muted)}
+  .refitem .rv{font-family:"IBM Plex Mono",monospace;font-size:13px;font-weight:500;margin-top:2px}
+
+  footer{margin-top:24px;border-top:1px solid var(--line);padding-top:14px}
+  .disc{font-size:11px;color:var(--muted);line-height:1.7}
+  .disc b{color:var(--gold)}
+  .src{font-family:"IBM Plex Mono",monospace;font-size:10px;color:var(--gold-dim);margin-top:8px}
+
+  @media (max-width:720px){
+    .main{grid-template-columns:1fr}
+    .result{position:static}
+    .refgrid{grid-template-columns:1fr}
+    .page{padding:22px 18px}
+  }
+  @media print{
+    body{background:#fff;padding:0}
+    .page{box-shadow:none;border:none;width:100%}
+    @page{size:A4;margin:12mm}
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="eyebrow">Stan Weinstein · Stage Analysis Screener</div>
+  <h1>이동평균선 돌파 스크리너
+    <small>주가와 30주(또는 200일) 이동평균선의 위치·기울기, 거래량을 근거로 와인스타인의 4단계 스테이지 중 어디에 있는지 참고용으로 진단합니다.</small>
+  </h1>
+  <div class="topmeta">
+    <span>출처 = <b>「주식 투자 최적의 타이밍을 잡는 법」(#48), 스탠 와인스타인</b></span>
+    <span>기준 <b>30주(또는 200일) 이동평균선</b></span>
+  </div>
+  <div class="warn"><b>주의:</b> 이 도구는 기술적 분석(가격·거래량 패턴)에 기반합니다. 이 폴더의 다른 도구들(펀더멘털·해자 체크리스트)과 판단 근거 자체가 다르며, <b>시장 타이밍을 예측하는 도구가 아니라 현재 국면 위치를 참고하는 도구</b>입니다.</div>
+
+  <div class="legend">
+    <div class="chip">
+      <div class="k">가격만 보지 않는다</div>
+      <div class="v">같은 "이동평균선 위"라도 <b>이동평균선 자체가 상승 중인지 하락 중인지</b>에 따라 완전히 다른 국면입니다.</div>
+    </div>
+    <div class="chip">
+      <div class="k">거래량이 신뢰도를 결정한다</div>
+      <div class="v">돌파가 나와도 <b>거래량이 동반되지 않으면</b> 신뢰도가 낮은 가짜 신호(다이버전스)일 수 있습니다.</div>
+    </div>
+  </div>
+
+  <div class="main">
+    <!-- INPUTS -->
+    <div class="inputs">
+      <h2>입력 항목 <span class="tag">선택형</span></h2>
+
+      <div class="field">
+        <label>1. 현재가 vs 이동평균선(30주 또는 200일) 위치</label>
+        <select id="pricePos">
+          <option value="above">이동평균선 위 (3% 이상 상회)</option>
+          <option value="near" selected>이동평균선 근접 (±3% 이내)</option>
+          <option value="below">이동평균선 아래 (3% 이상 하회)</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>2. 이동평균선 자체의 기울기 (최근 5~10주 추이)</label>
+        <select id="maSlope">
+          <option value="up">상승 중</option>
+          <option value="flat" selected>평평함 (횡보)</option>
+          <option value="down">하락 중</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>3. 최근 거래량 ÷ 20일 평균 거래량 배수 <span class="w">배</span></label>
+        <input type="number" id="volMultiple" value="1.2" min="0" step="0.1">
+        <div class="hint">힌트: <b>1.5배 이상</b>이면 거래량 동반, <b>1배 미만</b>이면 거래량 부족</div>
+      </div>
+
+      <div class="field">
+        <label>4. 최근 52주 최고가 대비 현재가 위치 <span class="w">%, 선택입력</span></label>
+        <input type="number" id="pctFromHigh" value="-15" step="1">
+        <div class="hint">힌트: 52주 최고가 대비 하락률 (예: 최고가보다 15% 낮으면 -15 입력)</div>
+      </div>
+    </div>
+
+    <!-- STAGE BAR + RESULT -->
+    <div class="result">
+      <div class="stage-wrap">
+        <div class="stagebar" id="stagebar">
+          <div class="seg" data-s="1">1단계<br>기반구축</div>
+          <div class="seg" data-s="2">2단계<br>상승국면</div>
+          <div class="seg" data-s="3">3단계<br>천정권</div>
+          <div class="seg" data-s="4">4단계<br>하락국면</div>
+        </div>
+      </div>
+      <div class="badge">
+        <div class="stagelabel">현재 진단 국면</div>
+        <div id="zoneName">계산 대기</div>
+        <div id="zoneSub">입력값을 조정하세요</div>
+        <div class="conf" id="conf"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ACTION CARD -->
+  <div class="actions">
+    <h2 id="actHead">진단 결과 · 상세 설명</h2>
+    <div id="actionCard">
+      <span class="actverb" id="actVerb"></span>
+      <div id="actSummary"></div>
+      <ul id="actList"></ul>
+    </div>
+  </div>
+
+  <!-- STAGE REFERENCE TABLE -->
+  <div class="allphases">
+    <h2>4단계 스테이지 전체 설명</h2>
+    <table class="ptable">
+      <thead><tr><th>단계</th><th>가격·이동평균 관계</th><th>특성 · 해석</th></tr></thead>
+      <tbody id="ptbody"></tbody>
+    </table>
+  </div>
+
+  <!-- USAGE -->
+  <div class="usage">
+    <h2>사용 방법</h2>
+    <div class="usagenote" style="font-size:12px;color:#8a93a6;margin-bottom:10px;line-height:1.7">입력값은 <b style="color:#c8a55b">저장되지 않습니다</b>. 새로고침하거나 창을 닫으면 초기화되니, 남겨야 할 결과는 화면을 캡처하거나 따로 기록해두세요.</div>
+    <ol>
+      <li><b>차트에서 30주(또는 200일) 이동평균선을 확인합니다.</b> 증권사 HTS·MTS의 차트 설정에서 이동평균선 기간을 30주 또는 200일로 바꿔 확인할 수 있습니다.</li>
+      <li><b>현재가가 이동평균선 위/아래/근접 중 어디인지, 이동평균선 자체가 상승·횡보·하락 중 어느 방향인지 선택합니다.</b> 이 두 조건의 조합이 스테이지를 결정합니다.</li>
+      <li><b>거래량 배수를 입력합니다.</b> 국면 전환(1→2단계, 3→4단계)이 거래량 동반 없이 나타났다면 신뢰도가 낮을 수 있습니다.</li>
+      <li><b>진단된 국면과 상세 설명을 확인합니다.</b> 아래 4단계 표에서 각 국면의 의미를 전체적으로 참고하세요.</li>
+      <li><b>이 결과는 검증할 가설이며 타이밍 예측이 아닙니다.</b> 국면 전환의 정확한 시점을 맞추려 하지 말고, "지금 대략 어느 국면인가"를 참고하는 용도로만 사용하세요.</li>
+    </ol>
+  </div>
+
+  <!-- REFERENCE -->
+  <div class="ref">
+    <h2>참고: 입력값 요약</h2>
+    <div class="refgrid">
+      <div class="refitem"><div class="rk">가격 vs 이동평균선</div><div class="rv" id="refPos">—</div></div>
+      <div class="refitem"><div class="rk">이동평균선 기울기</div><div class="rv" id="refSlope">—</div></div>
+      <div class="refitem"><div class="rk">거래량 배수</div><div class="rv" id="refVol">—</div></div>
+      <div class="refitem"><div class="rk">52주 최고가 대비</div><div class="rv" id="refHigh">—</div></div>
+    </div>
+  </div>
+
+  <footer>
+    <div class="disc">
+      <b>본 콘텐츠는 투자 추천이 아닙니다.</b> 이 스크리너는 사용자가 입력한 가격·이동평균·거래량 상태를 전제로 스테이지 분석 프레임에 따라 참고용 국면을 진단할 뿐이며, 미래 주가 방향을 예측하지 않습니다. 기술적 분석은 후행지표이며 다이버전스·휩쏘 등으로 오판할 수 있습니다. 산출된 국면은 매수·매도 신호가 아니라 <b>검증할 가설</b>이며, 최종 투자 판단은 본인의 재정 상황과 위험 성향에 따라 스스로 내려야 합니다.
+    </div>
+    <div class="src">근거 자료: Stan Weinstein, 「Secrets for Profiting in Bull and Bear Markets(주식 투자 최적의 타이밍을 잡는 법)」(#48, 30주 이동평균선 스테이지 분석)</div>
+  </footer>
+
+</div>
+
+<script>
+  const STAGES = {
+    1:{name:"1단계 · 기반구축", sub:"바닥권 횡보 (매집 국면 가능성)", color:"var(--wait)", verb:"관찰 단계",
+      desc:"가격이 <b>이동평균선 부근에서 방향성 없이 횡보</b>하는 국면입니다. 와인스타인은 이 국면을 '누군가 조용히 매집하고 있을 수 있는' 바닥 다지기 구간으로 설명합니다. 아직 상승 전환이 확인된 것은 아닙니다.",
+      acts:["<b>2단계로의 전환 신호(이동평균선 상승 반전 + 거래량 동반 상단 돌파)를 기다립니다.</b> 성급하게 진입하지 않는 것이 원칙.",
+            "<b>이 횡보가 몇 주째 지속되고 있는지 확인</b> — 기간이 길수록 이후 상승 시 힘이 강할 수 있다는 경험적 관찰이 있지만, 절대적 법칙은 아닙니다.",
+            "<b>펀더멘털 체크리스트(별도 도구)와 함께 봐서</b>, 기술적 바닥이 재무적으로도 뒷받침되는지 교차 확인."]},
+    2:{name:"2단계 · 상승국면", sub:"이동평균선 상승 + 가격 상회", color:"var(--buy)", verb:"상승 국면 확인",
+      desc:"가격이 <b>상승 중인 이동평균선 위</b>에 있는, 와인스타인이 가장 주목한 국면입니다. 다만 이 국면 안에서도 초입인지 후반부인지에 따라 리스크가 다릅니다.",
+      acts:["<b>거래량이 동반되고 있는지 반드시 확인.</b> 거래량 없는 상승은 지속력이 약할 수 있습니다.",
+            "<b>52주 최고가 대비 위치를 함께 확인</b> — 신고가 경신 중이라면 국면 초입, 이미 많이 오른 상태라면 3단계 임박 가능성.",
+            "<b>이동평균선과 가격의 이격이 과도하게 벌어지지 않았는지</b> 점검 — 이격이 크면 단기 조정 가능성."]},
+    3:{name:"3단계 · 천정권", sub:"상승 후 재횡보 (분산 국면 가능성)", color:"var(--sell)", verb:"주의 단계",
+      desc:"상당 기간 상승한 뒤 <b>다시 이동평균선 근처에서 방향성을 잃고 횡보</b>하는 국면입니다. 와인스타인은 이를 '누군가 조용히 물량을 분산(매도)하고 있을 수 있는' 구간으로 봅니다.",
+      acts:["<b>4단계로의 하향 전환 가능성을 열어두고 관찰.</b> 신규 진입에는 신중.",
+            "<b>거래량이 상승 때보다 하락 때 더 크게 나오는지</b> 확인 — 분산의 전형적 특징.",
+            "<b>보유 중이라면 매수 논리가 여전히 유효한지</b> 재점검할 시점."]},
+    4:{name:"4단계 · 하락국면", sub:"이동평균선 하락 + 가격 하회", color:"var(--exit)", verb:"하락 국면",
+      desc:"가격이 <b>하락 중인 이동평균선 아래</b>에 있는 국면입니다. 와인스타인은 이 국면에서의 매수를 가장 경계했습니다.",
+      acts:["<b>이 국면에서 '싸 보인다'는 이유만으로 매수하는 것을 경계.</b> 하락 국면은 더 하락할 여지가 구조적으로 남아있는 경우가 많음.",
+            "<b>1단계(바닥 다지기)로의 전환 신호가 나올 때까지 기다리는 것</b>이 와인스타인 원칙의 핵심.",
+            "<b>보유 중이라면 손절 원칙이 이미 발동됐어야 하는 국면은 아닌지</b> 되짚어볼 것."]}
+  };
+
+  function classify(pos, slope, volMult, pctFromHigh){
+    // core matrix
+    if(pos==='above' && slope==='up') return 2;
+    if(pos==='below' && slope==='down') return 4;
+    if(pos==='below' && slope==='flat') return 1;
+    if(pos==='above' && slope==='flat') return 3;
+    if(pos==='above' && slope==='down') return 3; // weakening uptrend -> stage3 caution
+    if(pos==='below' && slope==='up') return 1;   // early basing, ma about to turn up
+    if(pos==='near'){
+      // near MA: decide by slope
+      if(slope==='up') return 2;
+      if(slope==='down') return 4;
+      return 1; // flat+near = classic stage1/3 boundary, default to 1 (needs history to distinguish)
+    }
+    return 1;
+  }
+
+  function getVar(name){
+    return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  }
+
+  function compute(){
+    const pos = document.getElementById('pricePos').value;
+    const slope = document.getElementById('maSlope').value;
+    const volMult = parseFloat(document.getElementById('volMultiple').value) || 0;
+    const pctFromHighStr = document.getElementById('pctFromHigh').value;
+
+    const posLabel = {above:'이동평균선 위',near:'이동평균선 근접',below:'이동평균선 아래'}[pos];
+    const slopeLabel = {up:'상승 중',flat:'횡보',down:'하락 중'}[slope];
+
+    document.getElementById('refPos').textContent = posLabel;
+    document.getElementById('refSlope').textContent = slopeLabel;
+    document.getElementById('refVol').textContent = volMult.toFixed(1)+'배'+(volMult>=1.5?' (동반 확인)':(volMult<1?' (부족)':''));
+    document.getElementById('refHigh').textContent = pctFromHighStr!==''? pctFromHighStr+'%' : '입력 없음';
+
+    const stageNum = classify(pos, slope, volMult, pctFromHighStr);
+    render(stageNum, volMult, posLabel, slopeLabel);
+  }
+
+  function render(stageNum, volMult, posLabel, slopeLabel){
+    const st = STAGES[stageNum];
+
+    document.querySelectorAll('#stagebar .seg').forEach(seg=>{
+      const s = parseInt(seg.dataset.s);
+      seg.classList.toggle('active', s===stageNum);
+      seg.style.background = s===stageNum ? getVar(st.color) : 'var(--panel-2)';
+    });
+
+    document.getElementById('zoneName').textContent = st.name;
+    document.getElementById('zoneSub').textContent = st.sub;
+    let confText = `${posLabel} · 이동평균 ${slopeLabel} · 거래량 ${volMult.toFixed(1)}배`;
+    document.getElementById('conf').textContent = confText;
+
+    const card = document.getElementById('actionCard');
+    const col = getVar(st.color);
+    card.style.borderLeftColor = col;
+    const v = document.getElementById('actVerb');
+    v.textContent = st.verb; v.style.background = col; v.style.color = '#0e1119';
+    document.getElementById('actHead').textContent = '진단 결과 · 상세 설명 — '+st.name;
+    let summary = st.desc;
+    if(volMult < 1 && (stageNum===2 || stageNum===4)){
+      summary += ' <b>추가 참고: 거래량이 평균에 못 미칩니다</b> — 이 국면 전환의 신뢰도가 낮을 수 있으니 추가 확인이 필요합니다.';
+    }
+    document.getElementById('actSummary').innerHTML = summary;
+    document.getElementById('actList').innerHTML = st.acts.map(a=>'<li>'+a+'</li>').join('');
+
+    document.querySelectorAll('#ptbody tr').forEach(tr=>tr.classList.toggle('activeRow', parseInt(tr.dataset.s)===stageNum));
+  }
+
+  (function buildTable(){
+    document.getElementById('ptbody').innerHTML = [1,2,3,4].map(s=>{
+      const st = STAGES[s];
+      const col = getVar(st.color);
+      const relation = s===1?'가격≈이동평균, 이동평균 평평':s===2?'가격>이동평균, 이동평균 상승':s===3?'가격≈이동평균(상승 후), 이동평균 평평':'가격<이동평균, 이동평균 하락';
+      return `<tr data-s="${s}"><td>${st.name}</td><td>${relation}</td>
+        <td><span class="pv" style="background:${col};color:#0e1119">${st.verb}</span> ${st.sub}</td></tr>`;
+    }).join('');
+  })();
+
+  ['pricePos','maSlope','volMultiple','pctFromHigh'].forEach(id=>document.getElementById(id).addEventListener('input', compute));
+  compute();
+</script>
+</body>
+</html>

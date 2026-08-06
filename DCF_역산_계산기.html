@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DCF 역산 계산기</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,900&family=Noto+Sans+KR:wght@300;400;500;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#0e1119; --panel:#161b27; --panel-2:#1d2434; --line:#2a3344;
+    --text:#e9e7df; --muted:#8a93a6; --gold:#c8a55b; --gold-dim:#9a7e44;
+    --buy:#3fb07a; --hold:#7fae5e; --sell:#e0a13f; --exit:#e0524f; --wait:#3f82d6;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:#0a0c12;color:var(--text);font-family:"Noto Sans KR",system-ui,sans-serif;line-height:1.55;padding:22px 14px 60px;-webkit-font-smoothing:antialiased}
+  .page{
+    width:794px;max-width:100%;margin:0 auto;background:var(--ink);
+    border:1px solid var(--line);border-radius:6px;padding:28px 30px 30px;
+    box-shadow:0 18px 60px rgba(0,0,0,.5);
+  }
+  .num{font-family:"IBM Plex Mono",monospace;font-variant-numeric:tabular-nums}
+  .eyebrow{font-family:"IBM Plex Mono",monospace;font-size:10.5px;letter-spacing:.26em;text-transform:uppercase;color:var(--gold);margin-bottom:10px}
+  h1{font-family:"Fraunces",serif;font-weight:900;font-size:30px;line-height:1.08;letter-spacing:-.01em}
+  h1 small{display:block;font-weight:400;font-size:14px;font-style:italic;color:var(--muted);margin-top:6px}
+  .topmeta{margin-top:12px;display:flex;flex-wrap:wrap;gap:6px 18px;font-family:"IBM Plex Mono",monospace;font-size:11px;color:var(--muted)}
+  .topmeta b{color:var(--text);font-weight:500}
+
+  .legend{display:flex;gap:10px;margin:18px 0 4px;flex-wrap:wrap}
+  .chip{flex:1;min-width:220px;border:1px solid var(--line);border-radius:5px;padding:10px 13px;background:var(--panel)}
+  .chip .k{font-family:"IBM Plex Mono",monospace;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold)}
+  .chip .v{font-size:12.5px;color:var(--muted);margin-top:3px}
+  .chip .v b{color:var(--text);font-weight:500}
+
+  .main{display:grid;grid-template-columns:1fr 320px;gap:20px;margin-top:20px;align-items:start}
+
+  .inputs h2,.ref h2,.actions h2,.allphases h2,.usage h2{font-family:"Fraunces",serif;font-size:16px;font-weight:600;margin-bottom:10px;padding-bottom:7px;border-bottom:1px solid var(--line);display:flex;align-items:baseline;gap:10px}
+  .inputs h2 .tag{font-family:"IBM Plex Mono",monospace;font-size:10px;color:var(--gold-dim);letter-spacing:.1em}
+  .field{margin-bottom:15px}
+  .field label{display:block;font-size:12.5px;font-weight:500;margin-bottom:5px}
+  .field label .w{font-family:"IBM Plex Mono",monospace;font-size:10px;color:var(--gold-dim);margin-left:6px}
+  input[type=range]{width:100%;accent-color:var(--gold);height:4px;cursor:pointer}
+  input[type=number]{
+    width:100%;background:var(--panel-2);color:var(--text);border:1px solid var(--line);
+    border-radius:5px;padding:9px 11px;font-family:"IBM Plex Mono",monospace;font-size:14px;
+  }
+  input[type=number]:focus{outline:2px solid var(--gold-dim);outline-offset:1px}
+  .rangeval{display:flex;justify-content:space-between;font-family:"IBM Plex Mono",monospace;font-size:12px;color:var(--gold);margin-top:4px}
+  .hint{font-family:"IBM Plex Mono",monospace;font-size:10.5px;color:var(--muted);margin-top:4px}
+  .hint b{color:var(--gold)}
+
+  .result{position:sticky;top:14px}
+  .gauge-wrap{border:1px solid var(--line);border-radius:6px;background:radial-gradient(120% 90% at 50% 10%,#1b2233 0%,#11151f 72%);padding:14px 10px 6px}
+  .gauge-svg{width:100%;height:auto;display:block}
+  .gz{font-family:"IBM Plex Mono",monospace;font-size:10px;fill:var(--muted)}
+  .gnum{font-family:"Fraunces",serif;font-weight:900;font-size:34px}
+
+  .badge{margin-top:12px;border:1px solid var(--line);border-radius:6px;background:var(--panel);padding:14px 15px;text-align:center}
+  .badge .stage{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.18em;color:var(--muted)}
+  #zoneName{font-family:"Fraunces",serif;font-weight:900;font-size:24px;margin:3px 0 2px}
+  #zoneSub{font-size:12.5px;color:var(--muted)}
+  .conf{margin-top:9px;font-family:"IBM Plex Mono",monospace;font-size:10.5px;color:var(--gold-dim)}
+
+  .actions{margin-top:24px}
+  #actionCard{border:1px solid var(--line);border-left-width:4px;border-radius:6px;background:var(--panel);padding:18px 20px}
+  #actSummary{font-size:14px;color:#d7d4cb;margin-bottom:13px}
+  #actSummary b{color:var(--gold);font-weight:500}
+  #actList{list-style:none}
+  #actList li{position:relative;padding:6px 0 6px 22px;font-size:13px;border-bottom:1px dashed var(--line)}
+  #actList li:last-child{border-bottom:none}
+  #actList li::before{content:"";position:absolute;left:2px;top:13px;width:7px;height:7px;border-radius:50%;background:var(--gold)}
+  #actList li b{font-weight:700}
+  .actverb{display:inline-block;font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.1em;padding:3px 9px;border-radius:4px;margin-bottom:10px;font-weight:600}
+
+  .allphases{margin-top:24px}
+  .ptable{width:100%;border-collapse:collapse;border:1px solid var(--line);border-radius:6px;overflow:hidden;font-size:12px}
+  .ptable th,.ptable td{padding:8px 10px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+  .ptable th{font-family:"IBM Plex Mono",monospace;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);background:var(--panel-2)}
+  .ptable td:first-child{font-family:"IBM Plex Mono",monospace;font-weight:600;white-space:nowrap}
+  .ptable tr.activeRow td{background:rgba(200,165,91,.10)}
+  .pv{font-family:"IBM Plex Mono",monospace;font-size:10px;font-weight:600;padding:2px 6px;border-radius:3px;white-space:nowrap}
+
+  .usage{margin-top:24px}
+  .usage ol{padding-left:20px;font-size:13px;color:#d7d4cb}
+  .usage li{margin-bottom:8px}
+  .usage li b{color:var(--gold)}
+
+  .ref{margin-top:24px}
+  .refgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .refitem{border:1px solid var(--line);border-radius:5px;background:var(--panel);padding:9px 12px}
+  .refitem .rk{font-size:11px;color:var(--muted)}
+  .refitem .rv{font-family:"IBM Plex Mono",monospace;font-size:13px;font-weight:500;margin-top:2px}
+
+  footer{margin-top:24px;border-top:1px solid var(--line);padding-top:14px}
+  .disc{font-size:11px;color:var(--muted);line-height:1.7}
+  .disc b{color:var(--gold)}
+  .src{font-family:"IBM Plex Mono",monospace;font-size:10px;color:var(--gold-dim);margin-top:8px}
+
+  @media (max-width:720px){
+    .main{grid-template-columns:1fr}
+    .result{position:static}
+    .refgrid{grid-template-columns:1fr}
+    .page{padding:22px 18px}
+  }
+  @media print{
+    body{background:#fff;padding:0}
+    .page{box-shadow:none;border:none;width:100%}
+    @page{size:A4;margin:12mm}
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="eyebrow">Michael Mauboussin · Expectations Investing (Reverse DCF)</div>
+  <h1>DCF 역산 계산기
+    <small>현재 주가가 정당화되려면 매출·이익이 얼마나 성장해야 하는지, DCF를 거꾸로 풀어 "시장이 이미 가격에 반영한 성장 기대치"를 역산합니다.</small>
+  </h1>
+  <div class="topmeta">
+    <span>산식 <b>주가 = ΣFCFₜ/(1+r)ᵗ + 잔존가치 → g 역산</b></span>
+    <span>출처 = <b>「예측투자」(#16), 모부신</b></span>
+    <span>연관 <b>멘탈모델 A1 · 2차적 사고(컨센서스 역산)</b></span>
+  </div>
+
+  <div class="legend">
+    <div class="chip">
+      <div class="k">내가 성장률을 추정하지 않는다</div>
+      <div class="v">보통 DCF는 성장률을 추정해 주가를 구하지만, 이 도구는 <b>거꾸로</b> — 현재 주가가 이미 전제하고 있는 성장률이 얼마인지를 계산합니다.</div>
+    </div>
+    <div class="chip">
+      <div class="k">시장 기대와 내 판단을 비교한다</div>
+      <div class="v">역산된 성장률이 <b>과거 실제 성장률이나 산업 전망보다 훨씬 높다면</b>, 시장이 낙관적 기대를 이미 가격에 반영했다는 뜻입니다.</div>
+    </div>
+  </div>
+
+  <div class="main">
+    <!-- INPUTS -->
+    <div class="inputs">
+      <h2>입력 항목 <span class="tag">직접 입력형</span></h2>
+
+      <div class="field">
+        <label>1. 현재 주가 <span class="w">원</span></label>
+        <input type="number" id="price" value="50000" min="1" step="100">
+      </div>
+
+      <div class="field">
+        <label>2. 최근 주당 잉여현금흐름 (FCF, 기준연도) <span class="w">원</span></label>
+        <input type="number" id="fcf0" value="1500" min="1" step="10">
+        <div class="hint">힌트: 주당 FCF = (영업활동현금흐름 − CAPEX) ÷ 발행주식수</div>
+      </div>
+
+      <div class="field">
+        <label>3. 할인율 (요구수익률, r) <span class="w">%</span></label>
+        <input type="range" id="rRange" min="5" max="15" value="9" step="0.5">
+        <div class="rangeval"><span>5%</span><span id="rVal" class="num">9%</span><span>15%</span></div>
+      </div>
+
+      <div class="field">
+        <label>4. 영구성장률 (터미널, gt) <span class="w">%</span></label>
+        <input type="range" id="gtRange" min="0" max="4" value="2" step="0.5">
+        <div class="rangeval"><span>0%</span><span id="gtVal" class="num">2%</span><span>4%</span></div>
+        <div class="hint">힌트: 장기적으로는 <b>명목 GDP 성장률 내외</b>로 수렴한다고 가정하는 것이 일반적</div>
+      </div>
+
+      <div class="field">
+        <label>5. 고성장 지속 기간 (N) <span class="w">년</span></label>
+        <input type="range" id="nRange" min="3" max="15" value="10" step="1">
+        <div class="rangeval"><span>3년</span><span id="nVal" class="num">10년</span><span>15년</span></div>
+      </div>
+
+      <div class="field">
+        <label>6. 최근 실제 매출성장률 (비교용) <span class="w">%, 선택입력</span></label>
+        <input type="number" id="actualGrowth" value="8" step="0.5">
+        <div class="hint">힌트: 최근 3~5년 <b>평균 매출 성장률</b>과 역산된 기대치를 비교</div>
+      </div>
+    </div>
+
+    <!-- GAUGE + RESULT -->
+    <div class="result">
+      <div class="gauge-wrap">
+        <svg class="gauge-svg" viewBox="0 0 320 220" role="img" aria-label="시장 내재 성장률 게이지">
+          <path id="arcBg" d="M 30 190 A 130 130 0 0 1 290 190" fill="none" stroke="#2a3344" stroke-width="18" stroke-linecap="round"/>
+          <path id="arcFill" d="M 30 190 A 130 130 0 0 1 290 190" fill="none" stroke="#3fb07a" stroke-width="18" stroke-linecap="round" stroke-dasharray="0 408"/>
+          <line id="needle" x1="160" y1="190" x2="160" y2="80" stroke="#c8a55b" stroke-width="3"/>
+          <circle cx="160" cy="190" r="7" fill="#c8a55b" stroke="#0e1119" stroke-width="1.6"/>
+          <text x="30" y="210" class="gz">-10%</text>
+          <text x="290" y="210" class="gz" text-anchor="end">+30%+</text>
+          <text x="160" y="150" text-anchor="middle" class="gnum" id="gaugeNum" fill="#e9e7df">0%</text>
+        </svg>
+      </div>
+      <div class="badge">
+        <div class="stage">시장 내재 성장률 (g)</div>
+        <div id="zoneName">계산 대기</div>
+        <div id="zoneSub">입력값을 조정하세요</div>
+        <div class="conf" id="conf"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ACTION CARD -->
+  <div class="actions">
+    <h2 id="actHead">진단 결과 · 점검 포인트</h2>
+    <div id="actionCard">
+      <span class="actverb" id="actVerb"></span>
+      <div id="actSummary"></div>
+      <ul id="actList"></ul>
+    </div>
+  </div>
+
+  <!-- ZONE REFERENCE TABLE -->
+  <div class="allphases">
+    <h2>내재 성장률 구간별 특성</h2>
+    <table class="ptable">
+      <thead><tr><th>구간</th><th>내재 성장률 범위</th><th>특성 · 점검포인트</th></tr></thead>
+      <tbody id="ptbody"></tbody>
+    </table>
+  </div>
+
+  <!-- USAGE -->
+  <div class="usage">
+    <h2>사용 방법</h2>
+    <div class="usagenote" style="font-size:12px;color:#8a93a6;margin-bottom:10px;line-height:1.7">입력값은 <b style="color:#c8a55b">저장되지 않습니다</b>. 새로고침하거나 창을 닫으면 초기화되니, 남겨야 할 결과는 화면을 캡처하거나 따로 기록해두세요.</div>
+    <ol>
+      <li><b>현재 주가와 주당 FCF(잉여현금흐름)를 입력합니다.</b> FCF는 영업활동현금흐름에서 CAPEX(자본적지출)를 뺀 값을 발행주식수로 나눈 값입니다.</li>
+      <li><b>할인율(요구수익률)과 영구성장률, 고성장 지속기간을 설정합니다.</b> 잘 모르겠다면 기본값(할인율 9%, 영구성장률 2%, 10년)을 그대로 사용해도 무방합니다.</li>
+      <li><b>게이지에 표시된 시장 내재 성장률을 확인합니다.</b> 이것이 "현재 주가가 정당화되려면 매년 이 정도씩 FCF가 성장해야 한다"는, 시장이 이미 가격에 반영한 기대치입니다.</li>
+      <li><b>최근 실제 성장률과 비교합니다.</b> 역산된 기대치가 실제 성장률보다 훨씬 높다면, 시장이 낙관적 기대를 선반영한 상태 — 실현되지 않으면 주가 조정 가능성이 있다는 뜻입니다. 반대로 기대치가 낮다면, 시장이 이 회사의 성장 가능성을 저평가하고 있을 수도 있습니다.</li>
+      <li><b>이 결과는 검증할 가설입니다.</b> 할인율·영구성장률 가정에 따라 역산된 성장률이 민감하게 바뀌므로, 여러 가정으로 반복 계산해보는 것이 좋습니다.</li>
+    </ol>
+  </div>
+
+  <!-- REFERENCE -->
+  <div class="ref">
+    <h2>참고: 산출 지표</h2>
+    <div class="refgrid">
+      <div class="refitem"><div class="rk">시장 내재 성장률 (g)</div><div class="rv" id="refG">—</div></div>
+      <div class="refitem"><div class="rk">최근 실제 성장률과의 격차</div><div class="rv" id="refGap">—</div></div>
+      <div class="refitem"><div class="rk">N년 후 잔존가치 비중</div><div class="rv" id="refTVShare">—</div></div>
+      <div class="refitem"><div class="rk">역산 검증 오차</div><div class="rv" id="refError">—</div></div>
+    </div>
+  </div>
+
+  <footer>
+    <div class="disc">
+      <b>본 콘텐츠는 투자 추천이 아닙니다.</b> 이 계산기는 사용자가 입력한 현재 주가·FCF·할인율·영구성장률을 전제로 시장이 내재하고 있는 성장률을 역산할 뿐이며, 실제 미래 성장률을 예측하지 않습니다. 역산된 성장률이 높거나 낮다는 것 자체가 "고평가·저평가"를 의미하지 않으며, 이는 <b>검증할 가설</b>입니다. 최종 투자 판단은 본인의 재정 상황과 위험 성향에 따라 스스로 내려야 합니다.
+    </div>
+    <div class="src">근거 자료: Michael Mauboussin, 「Expectations Investing(예측투자)」(#16, DCF 모델을 역산해 시장의 성장 기대치 도출) · 멘탈모델 라이브러리 A1(2차적 사고)</div>
+  </footer>
+
+</div>
+
+<script>
+  const ZONES = [
+    {key:"negative", lo:-999, hi:0, name:"역성장 기대", sub:"시장이 매우 비관적", color:"var(--wait)", verb:"저기대 구간",
+      summary:"시장이 <b>역성장 또는 정체를 가격에 반영</b>하고 있습니다. 실제로 성장이 조금이라도 실현되면 주가에 긍정적으로 작용할 수 있는 구조입니다.",
+      acts:["<b>왜 시장이 이렇게 비관적인지</b> 확인 — 산업 사양화, 구조적 쇠퇴 등 실제 근거가 있는지 점검.",
+            "<b>최근 실제 성장률과 비교</b>해 시장이 과도하게 비관적인지 판단.",
+            "<b>이 비관이 일시적 이슈(단기 실적 부진)에 기인한 것인지</b> 구조적 문제인지 구분."]},
+    {key:"low", lo:0, hi:5, name:"낮은 성장 기대", sub:"보수적 시나리오 반영", color:"var(--hold)", verb:"보수적 기대",
+      summary:"시장이 <b>낮은 성장률만 가격에 반영</b>하고 있습니다. 안정적이지만 기대가 크지 않은 상태입니다.",
+      acts:["<b>최근 실제 성장률이 이 기대치를 상회하는지</b> 확인 — 상회한다면 시장이 보수적으로 평가 중일 수 있음.",
+            "<b>배당·자사주매입 등 주주환원 정책</b>과 함께 투자 매력을 재평가.",
+            "<b>업종 성숙도(사양산업 여부)</b>가 이 낮은 기대를 정당화하는지 점검."]},
+    {key:"reasonable", lo:5, hi:12, name:"합리적 성장 기대", sub:"명목 GDP+α 수준", color:"var(--buy)", verb:"합리적 구간",
+      summary:"시장이 <b>합리적인 수준의 성장</b>을 기대하고 있습니다. 명목 경제성장률을 다소 상회하는 정도입니다.",
+      acts:["<b>이 기대치가 회사의 실제 성장 동력(신제품·신사업)과 부합하는지</b> 확인.",
+            "<b>최근 실제 성장률과의 격차가 크지 않다면</b>, 시장 평가가 비교적 합리적임을 시사.",
+            "<b>동종업계 평균 내재 성장률과 비교</b>해 상대적 위치 점검."]},
+    {key:"high", lo:12, hi:20, name:"높은 성장 기대", sub:"실현 가능성 검증 필요", color:"var(--sell)", verb:"실현가능성 점검",
+      summary:"시장이 <b>상당히 높은 성장</b>을 이미 가격에 반영하고 있습니다. 이 기대가 꺾이면 주가 변동성이 커질 수 있습니다.",
+      acts:["<b>이 성장률을 뒷받침할 구체적 근거(신사업 파이프라인, 시장점유율 확대 등)가 있는지</b> 확인.",
+            "<b>최근 실제 성장률과 이 기대치의 격차</b>가 얼마나 큰지 반드시 점검.",
+            "<b>기대가 실현되지 않을 경우의 하방 시나리오</b>도 함께 계산."]},
+    {key:"extreme", lo:20, hi:999, name:"매우 높은 성장 기대", sub:"지속 불가능 가능성", color:"var(--exit)", verb:"각별한 검증 필요",
+      summary:"시장이 <b>극단적으로 높은 성장</b>을 가격에 반영하고 있습니다. 역사적으로 이 정도 성장률이 장기간 지속된 사례는 매우 드뭅니다.",
+      acts:["<b>이 기대가 특정 테마·모멘텀에 의한 과열은 아닌지</b> 의심.",
+            "<b>기대가 조금이라도 하향 조정될 경우 주가 충격이 클 수 있음</b>을 인지.",
+            "<b>할인율·영구성장률 가정을 보수적으로 바꿔 재계산</b>해도 결과가 유지되는지 재검증."]}
+  ];
+
+  function findZone(pct){
+    return ZONES.find(z => pct > z.lo && pct <= z.hi) || (pct<=-999 ? ZONES[0] : ZONES[ZONES.length-1]);
+  }
+  function getVar(name){
+    return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  }
+
+  function dcfValue(fcf0, g, r, gt, N){
+    let pv = 0;
+    let fcf = fcf0;
+    for(let t=1;t<=N;t++){
+      fcf = fcf*(1+g);
+      pv += fcf/Math.pow(1+r,t);
+    }
+    const fcfNext = fcf*(1+gt);
+    const tv = fcfNext/(r-gt);
+    const tvPV = tv/Math.pow(1+r,N);
+    return {pv: pv+tvPV, stagePV: pv, tvPV};
+  }
+
+  function solveImpliedGrowth(price, fcf0, r, gt, N){
+    let lo=-0.5, hi=1.0;
+    // ensure monotonic increasing function of g
+    for(let iter=0; iter<60; iter++){
+      const mid = (lo+hi)/2;
+      const val = dcfValue(fcf0, mid, r, gt, N).pv;
+      if(val < price) lo = mid; else hi = mid;
+    }
+    return (lo+hi)/2;
+  }
+
+  function compute(){
+    const price = parseFloat(document.getElementById('price').value) || 0.0001;
+    const fcf0 = parseFloat(document.getElementById('fcf0').value) || 0.0001;
+    const rPct = parseFloat(document.getElementById('rRange').value);
+    document.getElementById('rVal').textContent = rPct+'%';
+    const gtPct = parseFloat(document.getElementById('gtRange').value);
+    document.getElementById('gtVal').textContent = gtPct+'%';
+    const N = parseInt(document.getElementById('nRange').value);
+    document.getElementById('nVal').textContent = N+'년';
+    const actualGrowth = document.getElementById('actualGrowth').value;
+
+    const r = rPct/100, gt = gtPct/100;
+    if(gt >= r){
+      document.getElementById('zoneName').textContent = '입력 오류';
+      document.getElementById('zoneSub').textContent = '영구성장률은 할인율보다 낮아야 합니다';
+      return;
+    }
+    const g = solveImpliedGrowth(price, fcf0, r, gt, N);
+    const result = dcfValue(fcf0, g, r, gt, N);
+    const tvShare = result.tvPV/result.pv*100;
+    const errorPct = Math.abs(result.pv-price)/price*100;
+
+    document.getElementById('refG').textContent = (g*100).toFixed(2)+'%';
+    document.getElementById('refTVShare').textContent = tvShare.toFixed(0)+'%';
+    document.getElementById('refError').textContent = errorPct.toFixed(3)+'% (수렴오차)';
+
+    let gapText = '입력 없음';
+    if(actualGrowth !== ''){
+      const ag = parseFloat(actualGrowth);
+      const gap = (g*100) - ag;
+      gapText = (gap>=0?'+':'')+gap.toFixed(1)+'%p (시장기대 − 실제)';
+    }
+    document.getElementById('refGap').textContent = gapText;
+
+    render(g*100, actualGrowth);
+  }
+
+  function render(gPct, actualGrowth){
+    const clamped = Math.max(-10, Math.min(gPct, 30));
+    const gaugeNum = document.getElementById('gaugeNum');
+    gaugeNum.textContent = (gPct>=0?'+':'')+gPct.toFixed(1)+'%';
+    gaugeNum.setAttribute('fill', gPct<=0 ? getVar('--wait') : '#e9e7df');
+
+    const totalLen = 408;
+    const frac = (clamped+10)/40;
+    const fillLen = totalLen*Math.max(0,Math.min(frac,1));
+    const arcFill = document.getElementById('arcFill');
+    arcFill.setAttribute('stroke-dasharray', fillLen.toFixed(1)+' '+totalLen);
+    const zone = findZone(gPct);
+    arcFill.setAttribute('stroke', getVar(zone.color));
+
+    const angle = -90 + (Math.max(0,Math.min(frac,1))*180);
+    document.getElementById('needle').setAttribute('transform', `rotate(${angle} 160 190)`);
+
+    document.getElementById('zoneName').textContent = zone.name;
+    document.getElementById('zoneSub').textContent = zone.sub;
+    let confText = `시장 내재 성장률 ${gPct.toFixed(1)}%`;
+    if(actualGrowth !== ''){
+      confText += ` · 최근 실제 성장률 ${parseFloat(actualGrowth).toFixed(1)}%`;
+    }
+    document.getElementById('conf').textContent = confText;
+
+    const card = document.getElementById('actionCard');
+    const col = getVar(zone.color);
+    card.style.borderLeftColor = col;
+    const v = document.getElementById('actVerb');
+    v.textContent = zone.verb; v.style.background = col; v.style.color = '#0e1119';
+    document.getElementById('actHead').textContent = '진단 결과 · 점검 포인트 — '+zone.name;
+    document.getElementById('actSummary').innerHTML = zone.summary;
+    document.getElementById('actList').innerHTML = zone.acts.map(a=>'<li>'+a+'</li>').join('');
+
+    document.querySelectorAll('#ptbody tr').forEach(tr=>tr.classList.toggle('activeRow', tr.dataset.z===zone.key));
+  }
+
+  (function buildTable(){
+    document.getElementById('ptbody').innerHTML = ZONES.map(z=>{
+      const col = getVar(z.color);
+      const range = z.lo<=-999 ? `g ≤ 0%` : (z.hi>=999 ? `g > ${z.lo}%` : `${z.lo}% < g ≤ ${z.hi}%`);
+      return `<tr data-z="${z.key}"><td>${z.name}</td><td>${range}</td>
+        <td><span class="pv" style="background:${col};color:#0e1119">${z.verb}</span> ${z.sub}</td></tr>`;
+    }).join('');
+  })();
+
+  ['price','fcf0','rRange','gtRange','nRange','actualGrowth'].forEach(id=>document.getElementById(id).addEventListener('input', compute));
+  compute();
+</script>
+</body>
+</html>

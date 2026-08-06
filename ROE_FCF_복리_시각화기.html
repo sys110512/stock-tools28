@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ROE·FCF 복리 시각화기</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,900&family=Noto+Sans+KR:wght@300;400;500;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#0e1119; --panel:#161b27; --panel-2:#1d2434; --line:#2a3344;
+    --text:#e9e7df; --muted:#8a93a6; --gold:#c8a55b; --gold-dim:#9a7e44;
+    --buy:#3fb07a; --hold:#7fae5e; --sell:#e0a13f; --exit:#e0524f; --wait:#3f82d6;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:#0a0c12;color:var(--text);font-family:"Noto Sans KR",system-ui,sans-serif;line-height:1.55;padding:22px 14px 60px;-webkit-font-smoothing:antialiased}
+  .page{
+    width:794px;max-width:100%;margin:0 auto;background:var(--ink);
+    border:1px solid var(--line);border-radius:6px;padding:28px 30px 30px;
+    box-shadow:0 18px 60px rgba(0,0,0,.5);
+  }
+  .num{font-family:"IBM Plex Mono",monospace;font-variant-numeric:tabular-nums}
+  .eyebrow{font-family:"IBM Plex Mono",monospace;font-size:10.5px;letter-spacing:.26em;text-transform:uppercase;color:var(--gold);margin-bottom:10px}
+  h1{font-family:"Fraunces",serif;font-weight:900;font-size:30px;line-height:1.08;letter-spacing:-.01em}
+  h1 small{display:block;font-weight:400;font-size:14px;font-style:italic;color:var(--muted);margin-top:6px}
+  .topmeta{margin-top:12px;display:flex;flex-wrap:wrap;gap:6px 18px;font-family:"IBM Plex Mono",monospace;font-size:11px;color:var(--muted)}
+  .topmeta b{color:var(--text);font-weight:500}
+
+  .legend{display:flex;gap:10px;margin:18px 0 4px;flex-wrap:wrap}
+  .chip{flex:1;min-width:220px;border:1px solid var(--line);border-radius:5px;padding:10px 13px;background:var(--panel)}
+  .chip .k{font-family:"IBM Plex Mono",monospace;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold)}
+  .chip .v{font-size:12.5px;color:var(--muted);margin-top:3px}
+  .chip .v b{color:var(--text);font-weight:500}
+
+  .main{display:grid;grid-template-columns:1fr 320px;gap:20px;margin-top:20px;align-items:start}
+
+  .inputs h2,.ref h2,.actions h2,.allphases h2,.usage h2{font-family:"Fraunces",serif;font-size:16px;font-weight:600;margin-bottom:10px;padding-bottom:7px;border-bottom:1px solid var(--line);display:flex;align-items:baseline;gap:10px}
+  .inputs h2 .tag{font-family:"IBM Plex Mono",monospace;font-size:10px;color:var(--gold-dim);letter-spacing:.1em}
+  .field{margin-bottom:15px}
+  .field label{display:block;font-size:12.5px;font-weight:500;margin-bottom:5px}
+  .field label .w{font-family:"IBM Plex Mono",monospace;font-size:10px;color:var(--gold-dim);margin-left:6px}
+  input[type=range]{width:100%;accent-color:var(--gold);height:4px;cursor:pointer}
+  input[type=number]{
+    width:100%;background:var(--panel-2);color:var(--text);border:1px solid var(--line);
+    border-radius:5px;padding:9px 11px;font-family:"IBM Plex Mono",monospace;font-size:14px;
+  }
+  input[type=number]:focus{outline:2px solid var(--gold-dim);outline-offset:1px}
+  .rangeval{display:flex;justify-content:space-between;font-family:"IBM Plex Mono",monospace;font-size:12px;color:var(--gold);margin-top:4px}
+  .hint{font-family:"IBM Plex Mono",monospace;font-size:10.5px;color:var(--muted);margin-top:4px}
+  .hint b{color:var(--gold)}
+  .divider{border-top:1px dashed var(--line);margin:16px 0}
+
+  .result{position:sticky;top:14px}
+  .gauge-wrap{border:1px solid var(--line);border-radius:6px;background:radial-gradient(120% 90% at 50% 10%,#1b2233 0%,#11151f 72%);padding:14px 12px 8px}
+  .chart-svg{width:100%;height:auto;display:block}
+  .gz{font-family:"IBM Plex Mono",monospace;font-size:9.5px;fill:var(--muted)}
+
+  .badge{margin-top:12px;border:1px solid var(--line);border-radius:6px;background:var(--panel);padding:14px 15px;text-align:center}
+  .badge .stage{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.18em;color:var(--muted)}
+  #zoneName{font-family:"Fraunces",serif;font-weight:900;font-size:24px;margin:3px 0 2px}
+  #zoneSub{font-size:12.5px;color:var(--muted)}
+  .conf{margin-top:9px;font-family:"IBM Plex Mono",monospace;font-size:10.5px;color:var(--gold-dim)}
+
+  .actions{margin-top:24px}
+  #actionCard{border:1px solid var(--line);border-left-width:4px;border-radius:6px;background:var(--panel);padding:18px 20px}
+  #actSummary{font-size:14px;color:#d7d4cb;margin-bottom:13px}
+  #actSummary b{color:var(--gold);font-weight:500}
+  #actList{list-style:none}
+  #actList li{position:relative;padding:6px 0 6px 22px;font-size:13px;border-bottom:1px dashed var(--line)}
+  #actList li:last-child{border-bottom:none}
+  #actList li::before{content:"";position:absolute;left:2px;top:13px;width:7px;height:7px;border-radius:50%;background:var(--gold)}
+  #actList li b{font-weight:700}
+  .actverb{display:inline-block;font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.1em;padding:3px 9px;border-radius:4px;margin-bottom:10px;font-weight:600}
+
+  .allphases{margin-top:24px}
+  .ptable{width:100%;border-collapse:collapse;border:1px solid var(--line);border-radius:6px;overflow:hidden;font-size:12px}
+  .ptable th,.ptable td{padding:8px 10px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+  .ptable th{font-family:"IBM Plex Mono",monospace;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);background:var(--panel-2)}
+  .ptable td:first-child{font-family:"IBM Plex Mono",monospace;font-weight:600;white-space:nowrap}
+  .ptable tr.activeRow td{background:rgba(200,165,91,.10)}
+  .pv{font-family:"IBM Plex Mono",monospace;font-size:10px;font-weight:600;padding:2px 6px;border-radius:3px;white-space:nowrap}
+
+  .usage{margin-top:24px}
+  .usage ol{padding-left:20px;font-size:13px;color:#d7d4cb}
+  .usage li{margin-bottom:8px}
+  .usage li b{color:var(--gold)}
+
+  .ref{margin-top:24px}
+  .refgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .refitem{border:1px solid var(--line);border-radius:5px;background:var(--panel);padding:9px 12px}
+  .refitem .rk{font-size:11px;color:var(--muted)}
+  .refitem .rv{font-family:"IBM Plex Mono",monospace;font-size:13px;font-weight:500;margin-top:2px}
+
+  footer{margin-top:24px;border-top:1px solid var(--line);padding-top:14px}
+  .disc{font-size:11px;color:var(--muted);line-height:1.7}
+  .disc b{color:var(--gold)}
+  .src{font-family:"IBM Plex Mono",monospace;font-size:10px;color:var(--gold-dim);margin-top:8px}
+
+  @media (max-width:720px){
+    .main{grid-template-columns:1fr}
+    .result{position:static}
+    .refgrid{grid-template-columns:1fr}
+    .page{padding:22px 18px}
+  }
+  @media print{
+    body{background:#fff;padding:0}
+    .page{box-shadow:none;border:none;width:100%}
+    @page{size:A4;margin:12mm}
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="eyebrow">Warren Buffett · ROE Compounding Visualizer</div>
+  <h1>ROE·FCF 복리 시각화기
+    <small>ROE(자기자본이익률)와 배당성향을 입력하면 이익유보를 통한 자기자본의 장기 복리 성장을 시각화합니다. 함께 FCF(잉여현금흐름)가 순이익 이상인지도 점검합니다.</small>
+  </h1>
+  <div class="topmeta">
+    <span>산식 <b>지속가능성장률 g = ROE × (1 − 배당성향)</b></span>
+    <span>출처 = <b>워런 버핏 바이블(#5)</b></span>
+    <span>체크 <b>재무 펀더멘털 — 수익성 축(FCF ≥ 순이익)</b></span>
+  </div>
+
+  <div class="legend">
+    <div class="chip">
+      <div class="k">ROE는 재투자 될 때만 복리가 된다</div>
+      <div class="v">배당으로 다 나가면 복리 효과가 사라집니다. <b>이익을 유보해 재투자하는 비율</b>이 실제 복리 성장률(g)을 결정합니다.</div>
+    </div>
+    <div class="chip">
+      <div class="k">ROE는 이익의 질과 함께 봐야 한다</div>
+      <div class="v">회계상 순이익이 높아도 <b>현금흐름(FCF)이 뒷받침되지 않으면</b> ROE가 과장된 것일 수 있습니다.</div>
+    </div>
+  </div>
+
+  <div class="main">
+    <!-- INPUTS -->
+    <div class="inputs">
+      <h2>입력 항목 <span class="tag">직접 입력형</span></h2>
+
+      <div class="field">
+        <label>1. 현재 자기자본 (자본총계, 주당순자산 등) <span class="w">원 또는 임의 단위</span></label>
+        <input type="number" id="bv0" value="10000" min="1" step="1">
+        <div class="hint">힌트: 주당순자산(BPS)을 입력하면 <b>주당 기준 복리 성장</b>으로 해석 가능</div>
+      </div>
+
+      <div class="field">
+        <label>2. 예상 지속가능 ROE <span class="w">%</span></label>
+        <input type="range" id="roeRange" min="0" max="40" value="18" step="1">
+        <div class="rangeval"><span>0%</span><span id="roeVal" class="num">18%</span><span>40%</span></div>
+        <div class="hint">힌트: 최근 3~5년 <b>평균 ROE</b>를 참고, 일회성 이익은 제외하고 추정</div>
+      </div>
+
+      <div class="field">
+        <label>3. 배당성향 (순이익 중 배당 비율) <span class="w">%</span></label>
+        <input type="range" id="payoutRange" min="0" max="100" value="20" step="5">
+        <div class="rangeval"><span>0%</span><span id="payoutVal" class="num">20%</span><span>100%</span></div>
+        <div class="hint">힌트: 배당성향이 낮을수록 <b>재투자 비율(유보율)이 높아</b> 복리 성장이 빨라짐</div>
+      </div>
+
+      <div class="field">
+        <label>4. 투자(예측) 기간 <span class="w">년</span></label>
+        <input type="range" id="yearsRange" min="1" max="20" value="10" step="1">
+        <div class="rangeval"><span>1년</span><span id="yearsVal" class="num">10년</span><span>20년</span></div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="field">
+        <label>5. 최근 순이익 (이익의 질 점검용) <span class="w">원, 선택입력</span></label>
+        <input type="number" id="netIncome" value="1000" min="0" step="1">
+      </div>
+      <div class="field">
+        <label>6. 최근 잉여현금흐름(FCF) <span class="w">원, 선택입력</span></label>
+        <input type="number" id="fcf" value="900" min="0" step="1">
+        <div class="hint">힌트: FCF = 영업활동현금흐름 − 자본적지출(CAPEX). <b>순이익보다 낮으면</b> 이익의 질을 재점검</div>
+      </div>
+    </div>
+
+    <!-- CHART + RESULT -->
+    <div class="result">
+      <div class="gauge-wrap">
+        <svg class="chart-svg" viewBox="0 0 320 220" role="img" aria-label="복리 성장 곡선">
+          <line x1="30" y1="10" x2="30" y2="190" stroke="#2a3344" stroke-width="1"/>
+          <line x1="30" y1="190" x2="300" y2="190" stroke="#2a3344" stroke-width="1"/>
+          <path id="areaPath" fill="rgba(200,165,91,.18)" stroke="none"/>
+          <polyline id="linePath" fill="none" stroke="#c8a55b" stroke-width="2.5"/>
+          <text id="yMaxLabel" x="26" y="14" text-anchor="end" class="gz">0</text>
+          <text id="y0Label" x="26" y="194" text-anchor="end" class="gz">0</text>
+          <text id="xStartLabel" x="30" y="206" text-anchor="middle" class="gz">Y0</text>
+          <text id="xEndLabel" x="300" y="206" text-anchor="middle" class="gz">Y10</text>
+        </svg>
+      </div>
+      <div class="badge">
+        <div class="stage">지속가능성장률 (g)</div>
+        <div id="zoneName">계산 대기</div>
+        <div id="zoneSub">입력값을 조정하세요</div>
+        <div class="conf" id="conf"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ACTION CARD -->
+  <div class="actions">
+    <h2 id="actHead">진단 결과 · 점검 포인트</h2>
+    <div id="actionCard">
+      <span class="actverb" id="actVerb"></span>
+      <div id="actSummary"></div>
+      <ul id="actList"></ul>
+    </div>
+  </div>
+
+  <!-- ZONE REFERENCE TABLE -->
+  <div class="allphases">
+    <h2>ROE 구간별 특성</h2>
+    <table class="ptable">
+      <thead><tr><th>구간</th><th>ROE 범위</th><th>특성 · 점검포인트</th></tr></thead>
+      <tbody id="ptbody"></tbody>
+    </table>
+  </div>
+
+  <!-- USAGE -->
+  <div class="usage">
+    <h2>사용 방법</h2>
+    <div class="usagenote" style="font-size:12px;color:#8a93a6;margin-bottom:10px;line-height:1.7">입력값은 <b style="color:#c8a55b">저장되지 않습니다</b>. 새로고침하거나 창을 닫으면 초기화되니, 남겨야 할 결과는 화면을 캡처하거나 따로 기록해두세요.</div>
+    <ol>
+      <li><b>현재 자기자본(또는 주당순자산)을 입력합니다.</b> 절대 금액이든 주당 금액이든 상관없이 배수·성장률 해석은 동일합니다.</li>
+      <li><b>예상 지속가능 ROE와 배당성향을 슬라이더로 입력합니다.</b> 최근 3~5년 평균치를 쓰는 것이 일회성 요인에 덜 흔들립니다.</li>
+      <li><b>투자 기간을 설정하고 곡선을 확인합니다.</b> 배당성향이 낮을수록(재투자 비율이 높을수록) 곡선이 더 가파르게 휘어집니다.</li>
+      <li><b>최근 순이익과 FCF를 입력해 이익의 질을 함께 점검합니다.</b> FCF가 순이익보다 낮으면, ROE가 실제 현금창출력보다 부풀려져 있을 가능성을 의심하세요.</li>
+      <li><b>이 결과는 검증할 가설입니다.</b> ROE가 미래에도 유지된다는 보장은 없으며, 이 도구는 "ROE가 유지된다면"이라는 가정 하의 산술적 투영일 뿐입니다.</li>
+    </ol>
+  </div>
+
+  <!-- REFERENCE -->
+  <div class="ref">
+    <h2>참고: 산출 지표</h2>
+    <div class="refgrid">
+      <div class="refitem"><div class="rk">지속가능성장률 (g)</div><div class="rv" id="refG">—</div></div>
+      <div class="refitem"><div class="rk">N년 후 예상 자기자본</div><div class="rv" id="refFuture">—</div></div>
+      <div class="refitem"><div class="rk">총 성장 배수</div><div class="rv" id="refMultiple">—</div></div>
+      <div class="refitem"><div class="rk">FCF ÷ 순이익 (이익의 질)</div><div class="rv" id="refFcfRatio">—</div></div>
+    </div>
+  </div>
+
+  <footer>
+    <div class="disc">
+      <b>본 콘텐츠는 투자 추천이 아닙니다.</b> 이 도구는 사용자가 입력한 ROE·배당성향이 예측 기간 내내 그대로 유지된다는 가정 위에서 산술적 복리 성장을 계산할 뿐이며, 실제 기업의 ROE는 경쟁 심화·경기 변동 등으로 변할 수 있습니다. 산출된 수치는 "저평가·고평가"나 매수·매도 판단 근거가 아니라 <b>검증할 가설</b>이며, 최종 투자 판단은 본인의 재정 상황과 위험 성향에 따라 스스로 내려야 합니다.
+    </div>
+    <div class="src">근거 자료: 「워런 버핏 바이블」(#5, 탁월한 기업의 ROE가 만드는 장기 복리 누적) · 재무 펀더멘털 체크 — 수익성 축(FCF ≥ 순이익 항목)</div>
+  </footer>
+
+</div>
+
+<script>
+  const ZONES = [
+    {key:"low", lo:0, hi:10, name:"복리효과 낮음", sub:"자본 재투자 매력 부족", color:"var(--wait)", verb:"복리효과 미미",
+      summary:"ROE가 <b>10% 미만</b>으로, 무위험수익률 대비 초과분이 크지 않아 자기자본 재투자의 복리 매력이 낮습니다.",
+      acts:["<b>배당을 늘리는 것이 주주가치에 더 유리할 수 있음</b> — 재투자보다 배당·자사주매입이 나은지 비교.",
+            "<b>업종 평균 ROE와 비교</b>해 이 회사만의 문제인지 업종 전반의 특성인지 구분.",
+            "<b>ROE 개선 여력(원가 절감, 자산회전율 개선 등)이 있는지</b> 사업보고서에서 확인."]},
+    {key:"normal", lo:10, hi:15, name:"보통", sub:"평균적인 자본효율성", color:"var(--hold)", verb:"표준 구간",
+      summary:"ROE가 <b>10~15% 구간</b>으로 평균적인 수준입니다. 지속가능성장률이 안정적으로 형성될 수 있는 구간입니다.",
+      acts:["<b>최근 3~5년 ROE 추이가 안정적인지</b> 변동성을 확인.",
+            "<b>부채비율이 ROE를 인위적으로 높이고 있지 않은지</b>(레버리지 효과) 별도 점검.",
+            "<b>FCF/순이익 비율을 함께 확인</b>해 이익의 질을 교차검증."]},
+    {key:"good", lo:15, hi:20, name:"우수", sub:"버핏 기준 벤치마크 충족", color:"var(--buy)", verb:"기준 충족",
+      summary:"ROE가 <b>15% 이상</b>으로, 일반적으로 참고되는 우량기업 벤치마크를 충족합니다.",
+      acts:["<b>이 ROE가 일회성 요인(자산매각 등) 없이 영업에서 나온 것인지</b> 확인.",
+            "<b>경쟁우위(해자)가 있어 ROE가 장기간 유지될 수 있는 구조인지</b> 점검.",
+            "<b>배당성향을 낮춰 재투자 비율을 높일 경우의 복리 효과</b>도 함께 시뮬레이션."]},
+    {key:"high", lo:20, hi:25, name:"매우 우수", sub:"지속가능성 재확인 필요", color:"var(--sell)", verb:"지속가능성 점검",
+      summary:"ROE가 <b>20% 이상으로 매우 높습니다.</b> 훌륭한 지표지만, 이 수준이 장기간 유지 가능한지는 별도로 검증이 필요합니다.",
+      acts:["<b>과도한 레버리지(부채)가 ROE를 부풀리고 있지 않은지</b> 부채비율과 함께 확인.",
+            "<b>이 정도 ROE를 유지하게 하는 진입장벽·해자가 명확히 설명되는지</b> 점검.",
+            "<b>경쟁사 진입으로 ROE가 평균회귀할 가능성</b>을 감안해 보수적 시나리오도 함께 계산."]},
+    {key:"extreme", lo:25, hi:999, name:"극단적", sub:"평균회귀 가능성 높음", color:"var(--exit)", verb:"재검증 필요",
+      summary:"ROE가 <b>25%를 초과</b>합니다. 역사적으로 이런 수준은 장기간 유지되기 어렵고 평균회귀하는 경우가 많습니다.",
+      acts:["<b>이 ROE를 그대로 20년 복리에 적용하는 것은 비현실적일 수 있음</b> — 예측 기간을 짧게 잡거나 후반부 ROE 하락을 가정.",
+            "<b>일회성 이익, 자사주 매입에 의한 자본총계 축소 효과</b>가 ROE를 왜곡하지 않았는지 확인.",
+            "<b>FCF가 이 정도 ROE를 뒷받침하는지</b> 반드시 교차 검증."]}
+  ];
+
+  function findZone(pct){
+    return ZONES.find(z => pct > z.lo && pct <= z.hi) || (pct<=0 ? ZONES[0] : ZONES[ZONES.length-1]);
+  }
+  function getVar(name){
+    return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  }
+  function fmt(n){
+    if(Math.abs(n)>=1e8) return (n/1e8).toFixed(2)+'억';
+    if(Math.abs(n)>=1e4) return (n/1e4).toFixed(1)+'만';
+    return n.toFixed(0);
+  }
+
+  function compute(){
+    const bv0 = parseFloat(document.getElementById('bv0').value) || 0.0001;
+    const roe = parseFloat(document.getElementById('roeRange').value);
+    document.getElementById('roeVal').textContent = roe+'%';
+    const payout = parseFloat(document.getElementById('payoutRange').value);
+    document.getElementById('payoutVal').textContent = payout+'%';
+    const years = parseInt(document.getElementById('yearsRange').value);
+    document.getElementById('yearsVal').textContent = years+'년';
+    const netIncome = parseFloat(document.getElementById('netIncome').value) || 0;
+    const fcf = parseFloat(document.getElementById('fcf').value) || 0;
+
+    const g = (roe/100) * (1 - payout/100);
+    const future = bv0 * Math.pow(1+g, years);
+    const multiple = future/bv0;
+    const fcfRatio = netIncome>0 ? (fcf/netIncome) : null;
+
+    document.getElementById('refG').textContent = (g*100).toFixed(2)+'%';
+    document.getElementById('refFuture').textContent = fmt(future);
+    document.getElementById('refMultiple').textContent = multiple.toFixed(2)+'배';
+    document.getElementById('refFcfRatio').textContent = fcfRatio!==null ? (fcfRatio*100).toFixed(0)+'%' : '입력 없음';
+
+    // build chart: 21 points from year0 to years
+    const N = 21;
+    const values = [];
+    for(let i=0;i<N;i++){
+      const t = (years*i)/(N-1);
+      values.push(bv0*Math.pow(1+g, t));
+    }
+    const maxV = Math.max(...values, bv0);
+    const w=320,h=220,padL=30,padR=20,padT=14,padB=30;
+    const plotW = w-padL-padR, plotH = h-padT-padB;
+    const pts = values.map((v,i)=>{
+      const x = padL + (i/(N-1))*plotW;
+      const y = (h-padB) - (maxV>0 ? (v/maxV)*plotH : 0);
+      return [x,y];
+    });
+    const lineStr = pts.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ');
+    document.getElementById('linePath').setAttribute('points', lineStr);
+    const areaStr = 'M'+pts[0][0].toFixed(1)+','+(h-padB)+' L'+pts.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' L')+' L'+pts[pts.length-1][0].toFixed(1)+','+(h-padB)+' Z';
+    document.getElementById('areaPath').setAttribute('d', areaStr);
+    document.getElementById('yMaxLabel').textContent = fmt(maxV);
+    document.getElementById('y0Label').textContent = '0';
+    document.getElementById('xStartLabel').textContent = 'Y0';
+    document.getElementById('xEndLabel').textContent = 'Y'+years;
+
+    const zone = findZone(roe);
+    document.getElementById('zoneName').textContent = (g*100).toFixed(1)+'%';
+    document.getElementById('zoneSub').textContent = zone.name+' (ROE '+roe+'%) — '+years+'년 후 '+multiple.toFixed(1)+'배';
+    let confText = `ROE ${roe}% · 배당성향 ${payout}% · ${years}년 후 ${fmt(future)}`;
+    if(fcfRatio!==null) confText += ` · FCF/순이익 ${(fcfRatio*100).toFixed(0)}%`;
+    document.getElementById('conf').textContent = confText;
+
+    const card = document.getElementById('actionCard');
+    const col = getVar(zone.color);
+    card.style.borderLeftColor = col;
+    const v = document.getElementById('actVerb');
+    v.textContent = zone.verb; v.style.background = col; v.style.color = '#0e1119';
+    document.getElementById('actHead').textContent = '진단 결과 · 점검 포인트 — '+zone.name;
+    let summary = zone.summary;
+    if(fcfRatio!==null && fcfRatio<1){
+      summary += ' <b>추가 경고: FCF가 순이익보다 낮습니다</b> — 이익의 질을 반드시 재점검하세요.';
+    }
+    document.getElementById('actSummary').innerHTML = summary;
+    document.getElementById('actList').innerHTML = zone.acts.map(a=>'<li>'+a+'</li>').join('');
+
+    document.querySelectorAll('#ptbody tr').forEach(tr=>tr.classList.toggle('activeRow', tr.dataset.z===zone.key));
+  }
+
+  (function buildTable(){
+    document.getElementById('ptbody').innerHTML = ZONES.map(z=>{
+      const col = getVar(z.color);
+      const range = z.hi>=999 ? `ROE > ${z.lo}%` : `${z.lo}% < ROE ≤ ${z.hi}%`;
+      return `<tr data-z="${z.key}"><td>${z.name}</td><td>${range}</td>
+        <td><span class="pv" style="background:${col};color:#0e1119">${z.verb}</span> ${z.sub}</td></tr>`;
+    }).join('');
+  })();
+
+  ['bv0','roeRange','payoutRange','yearsRange','netIncome','fcf'].forEach(id=>document.getElementById(id).addEventListener('input', compute));
+  compute();
+</script>
+</body>
+</html>

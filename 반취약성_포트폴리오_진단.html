@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>반취약성 포트폴리오 진단</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,900&family=Noto+Sans+KR:wght@300;400;500;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#0e1119; --panel:#161b27; --panel-2:#1d2434; --line:#2a3344;
+    --text:#e9e7df; --muted:#8a93a6; --gold:#c8a55b; --gold-dim:#9a7e44;
+    --buy:#3fb07a; --hold:#7fae5e; --sell:#e0a13f; --exit:#e0524f; --wait:#3f82d6;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:#0a0c12;color:var(--text);font-family:"Noto Sans KR",system-ui,sans-serif;line-height:1.55;padding:22px 14px 60px;-webkit-font-smoothing:antialiased}
+  .page{
+    width:794px;max-width:100%;margin:0 auto;background:var(--ink);
+    border:1px solid var(--line);border-radius:6px;padding:28px 30px 30px;
+    box-shadow:0 18px 60px rgba(0,0,0,.5);
+  }
+  .num{font-family:"IBM Plex Mono",monospace;font-variant-numeric:tabular-nums}
+  .eyebrow{font-family:"IBM Plex Mono",monospace;font-size:10.5px;letter-spacing:.26em;text-transform:uppercase;color:var(--gold);margin-bottom:10px}
+  h1{font-family:"Fraunces",serif;font-weight:900;font-size:30px;line-height:1.08;letter-spacing:-.01em}
+  h1 small{display:block;font-weight:400;font-size:14px;font-style:italic;color:var(--muted);margin-top:6px}
+  .topmeta{margin-top:12px;display:flex;flex-wrap:wrap;gap:6px 18px;font-family:"IBM Plex Mono",monospace;font-size:11px;color:var(--muted)}
+  .topmeta b{color:var(--text);font-weight:500}
+  .warn{margin-top:14px;border:1px solid var(--gold-dim);border-radius:5px;background:rgba(200,165,91,.08);padding:10px 13px;font-size:12.5px;color:#e9d9b4}
+  .warn b{color:var(--gold)}
+
+  .legend{display:flex;gap:10px;margin:16px 0 4px;flex-wrap:wrap}
+  .chip{flex:1;min-width:220px;border:1px solid var(--line);border-radius:5px;padding:10px 13px;background:var(--panel)}
+  .chip .k{font-family:"IBM Plex Mono",monospace;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold)}
+  .chip .v{font-size:12.5px;color:var(--muted);margin-top:3px}
+  .chip .v b{color:var(--text);font-weight:500}
+
+  .badge{margin-top:16px;border:1px solid var(--line);border-radius:6px;background:var(--panel);padding:14px 15px;text-align:center}
+  .badge .stage{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.18em;color:var(--muted)}
+  .zoneName{font-family:"Fraunces",serif;font-weight:900;font-size:20px;margin:3px 0 2px}
+  .zoneSub{font-size:12.5px;color:var(--muted)}
+  .conf{margin-top:9px;font-family:"IBM Plex Mono",monospace;font-size:10.5px;color:var(--gold-dim)}
+
+  .actions{margin-top:20px}
+  .actionCard{border:1px solid var(--line);border-left-width:4px;border-radius:6px;background:var(--panel);padding:16px 18px}
+  .actSummary{font-size:13.5px;color:#d7d4cb;margin-bottom:11px}
+  .actSummary b{color:var(--gold);font-weight:500}
+  .actList{list-style:none}
+  .actList li{position:relative;padding:6px 0 6px 22px;font-size:12.5px;border-bottom:1px dashed var(--line)}
+  .actList li:last-child{border-bottom:none}
+  .actList li::before{content:"";position:absolute;left:2px;top:13px;width:7px;height:7px;border-radius:50%;background:var(--gold)}
+  .actList li b{font-weight:700}
+  .actverb{display:inline-block;font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.1em;padding:3px 9px;border-radius:4px;margin-bottom:10px;font-weight:600}
+
+  .redflags{margin-top:16px;display:flex;flex-direction:column;gap:8px}
+  .rf-item{border:1px solid var(--line);border-radius:5px;background:var(--panel);padding:10px 12px}
+  .rf-item .rf-top{display:flex;justify-content:space-between;align-items:flex-start;font-size:13px;font-weight:500;gap:10px}
+  .rf-item .rf-flag{font-family:"IBM Plex Mono",monospace;font-size:10px;font-weight:700;padding:2px 8px;border-radius:3px;white-space:nowrap;margin-top:2px}
+  .rf-item .rf-explain{font-size:12px;color:var(--muted);margin-top:6px;line-height:1.6;padding-left:25px}
+  .rf-item .rf-explain b{color:var(--gold)}
+  .rf-item label{display:flex;align-items:flex-start;gap:9px;cursor:pointer;flex:1;font-weight:500}
+  .rf-item input[type=checkbox]{width:16px;height:16px;margin-top:2px;accent-color:var(--gold);flex-shrink:0;cursor:pointer}
+
+  .usage{margin-top:26px}
+  .usage ol{padding-left:20px;font-size:12.5px;color:#d7d4cb}
+  .usage li{margin-bottom:6px}
+  .usage li b{color:var(--gold)}
+
+  footer{margin-top:30px;border-top:1px solid var(--line);padding-top:14px}
+  .disc{font-size:11px;color:var(--muted);line-height:1.7}
+  .disc b{color:var(--gold)}
+  .src{font-family:"IBM Plex Mono",monospace;font-size:10px;color:var(--gold-dim);margin-top:8px}
+
+  @media (max-width:720px){
+    .page{padding:22px 18px}
+  }
+  @media print{
+    body{background:#fff;padding:0}
+    .page{box-shadow:none;border:none;width:100%}
+    @page{size:A4;margin:12mm}
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="eyebrow">Taleb's Antifragility · Portfolio Structure Check</div>
+  <h1>반취약성 포트폴리오 진단
+    <small>탈레브의 반취약성 개념을 포트폴리오 구조에 적용합니다. 개별 종목의 좋고 나쁨이 아니라, "예상 밖의 충격이 왔을 때 내 포트폴리오 구조 자체가 깨지는가, 버티는가, 오히려 이득을 보는가"를 8개 항목으로 점검합니다.</small>
+  </h1>
+  <div class="topmeta">
+    <span>판단 방식 = <b>정성적 구조 체크리스트 (포트폴리오 전체가 대상)</b></span>
+    <span>개념 = <b>취약(Fragile) → 강건(Robust) → 반취약(Antifragile)</b></span>
+  </div>
+  <div class="warn"><b>주의:</b> 이 도구는 종목 선정의 좋고 나쁨을 평가하지 않습니다. 아무리 좋은 종목으로 구성되어 있어도 구조(레버리지, 집중도, 여유자금)가 취약하면 예상 밖의 충격에서 회복 불가능한 손실을 입을 수 있다는 것이 이 진단의 전제입니다.</div>
+
+  <div class="legend">
+    <div class="chip">
+      <div class="k">취약 vs 강건 vs 반취약</div>
+      <div class="v">취약한 구조는 충격에 <b>깨지고</b>, 강건한 구조는 <b>버티고</b>, 반취약한 구조는 충격이 올 때 <b>오히려 이득</b>을 봅니다(예: 위기 시 매수할 현금).</div>
+    </div>
+    <div class="chip">
+      <div class="k">via negativa(제거의 원칙)</div>
+      <div class="v">좋은 것을 더하기보다 <b>나쁜 것(레버리지, 과도한 집중, 파산 위험)을 제거</b>하는 것이 반취약성의 핵심 실천 원칙입니다.</div>
+    </div>
+  </div>
+
+  <div class="badge">
+    <div class="stage">충족 현황</div>
+    <div class="zoneName" id="zoneName">계산 대기</div>
+    <div class="zoneSub" id="zoneSub"></div>
+    <div class="conf" id="conf"></div>
+  </div>
+
+  <div class="redflags" id="list" style="margin-top:16px"></div>
+
+  <div class="actions">
+    <h3 id="actHead" style="font-family:'Fraunces',serif;font-size:15px;font-weight:600;margin-bottom:10px;padding-bottom:7px;border-bottom:1px solid var(--line)">종합 소견</h3>
+    <div class="actionCard" id="actionCard">
+      <span class="actverb" id="actVerb"></span>
+      <div class="actSummary" id="actSummary"></div>
+      <ul class="actList" id="actList"></ul>
+    </div>
+  </div>
+
+  <div class="usage">
+    <h3 style="font-family:'Fraunces',serif;font-size:15px;font-weight:600;margin-bottom:10px;padding-bottom:7px;border-bottom:1px solid var(--line)">사용 방법</h3>
+    <div class="usagenote" style="font-size:12px;color:#8a93a6;margin-bottom:10px;line-height:1.7">입력값은 <b style="color:#c8a55b">저장되지 않습니다</b>. 새로고침하거나 창을 닫으면 초기화되니, 남겨야 할 결과는 화면을 캡처하거나 따로 기록해두세요.</div>
+    <ol>
+      <li><b>지금의 실제 포트폴리오 구조를 기준으로 체크하세요.</b> "이상적으로는 이래야 한다"가 아니라 "지금 실제로 그런가"로 답해야 정확한 진단이 됩니다.</li>
+      <li><b>충족 개수보다 어떤 항목이 미충족인지가 더 중요합니다.</b> 특히 레버리지·집중도·현금 여력 항목은 위기 국면에서 생존을 좌우하는 핵심 항목입니다.</li>
+      <li><b>이 진단은 분기마다, 또는 포트폴리오에 큰 변화(비중 조정, 신용융자 사용 등)가 있을 때마다 다시 해보세요.</b></li>
+      <li><b>하이일드 스프레드 사이클 모니터로 확인한 신용사이클이 '위기 국면'에 가까울수록, 이 진단의 중요성이 커집니다.</b> 두 도구를 함께 사용하는 것을 권장합니다.</li>
+    </ol>
+  </div>
+
+  <footer>
+    <div class="disc">
+      <b>본 콘텐츠는 투자 추천이 아닙니다.</b> 이 도구는 사용자가 입력한 정성적 판단을 구조화해 보여줄 뿐이며, 특정 종목이나 자산 배분을 추천하지 않습니다. 모든 결과는 <b>검증할 가설</b>이며, 최종 투자 판단은 본인의 재정 상황과 위험 성향에 따라 스스로 내려야 합니다.
+    </div>
+    <div class="src">근거 자료: 나심 니콜라스 탈레브 「안티프래질(Antifragile)」·「블랙 스완」 · Mental Model Library E2 반취약성 · 바벨전략_자산배분기(같은 폴더)</div>
+  </footer>
+
+</div>
+
+<script>
+  function getVar(name){ return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
+
+  const ITEMS = [
+    {text:"포트폴리오의 대부분(예: 80~90% 이상)이 안전자산·현금성 자산에 있고, 나머지 소수만 고위험·비대칭 베팅에 배분되어 있다 (바벨구조)",
+      yes:"바벨구조는 중간 리스크 자산에 집중하는 것보다 극단적 안전과 극단적 소액 고위험을 병행해 전체 파산 위험을 낮추는 탈레브의 핵심 전략입니다. 이 구조가 확인됩니다.",
+      no:"중간 정도의 리스크 자산에 넓게 분산되어 있다면, 바벨구조가 주는 파산 방지 효과를 충분히 누리지 못하고 있을 수 있습니다. 바벨전략 자산배분기로 현재 비중을 다시 확인해보세요."},
+    {text:"신용(신용융자·미수·레버리지 상품)을 사용하지 않고 있다",
+      yes:"레버리지를 쓰지 않는다는 것은 반취약성의 가장 기본적인 조건입니다. 손실이 원금 이상으로 확대되어 재기 불능이 되는 경로를 원천 차단하고 있습니다.",
+      no:"레버리지는 작은 확률의 나쁜 사건도 전체 계좌를 무너뜨리는 파산 경로를 만듭니다(0이 곱해지면 전체가 0). 반취약성 관점에서 가장 먼저 점검해야 할 항목입니다."},
+    {text:"어떤 단일 자산·종목이 완전히 사라져도(상장폐지 등) 전체 포트폴리오가 회복 불가능한 손상을 입지 않는다",
+      yes:"단일 실패점(single point of failure)이 없는 구조입니다. 최악의 시나리오에서도 전체가 무너지지 않는다는 것이 반취약성의 핵심 조건입니다.",
+      no:"특정 하나의 자산에 파산 위험이 집중되어 있다면, 그 자산의 실패가 전체 재무 목표를 훼손할 수 있습니다. 집중도를 낮추는 것을 고려해보세요."},
+    {text:"예상 밖의 급락이 왔을 때 오히려 매수할 수 있는 여유 현금을 보유하고 있다",
+      yes:"위기를 기회로 바꿀 수 있는 현금 여력이 있다는 것은 단순히 '버티는' 강건함을 넘어, 충격에서 '이득을 보는' 반취약한 구조의 조건입니다.",
+      no:"현금 여력이 없다면 급락기에 매도해야 할 수도 있고, 저가 매수 기회도 놓치게 됩니다. 현금을 단순히 '놀리는 돈'이 아니라 '반취약성 옵션'으로 재해석해보세요."},
+    {text:"고위험 포지션은 손실이 제한되어 있고(정해진 손절 또는 옵션적 구조), 이익 잠재력은 비대칭적으로 크다 (convexity)",
+      yes:"손실은 제한되고 이익은 비대칭적으로 큰 구조는 탈레브가 강조한 볼록성(convexity)의 핵심입니다. 이런 베팅은 여러 번 틀려도 한 번의 큰 성공으로 전체 성과를 만회할 수 있습니다.",
+      no:"손실 한도가 정해지지 않은 고위험 포지션은 비대칭 구조의 이점을 누리지 못합니다. 손절 원칙(1회 최대손실한도 계산기 등)을 명확히 정해두는 것을 고려해보세요."},
+    {text:"특정 하나의 산업·업종에 자산이 과도하게 집중되어 있지 않다",
+      yes:"업종 집중도가 낮다면, 해당 산업에 국한된 충격(규제, 기술 변화, 수요 붕괴)이 전체 포트폴리오에 미치는 영향이 제한적입니다.",
+      no:"특정 업종에 과도하게 집중되어 있다면, 그 업종 전체를 흔드는 충격(예: 반도체 사이클 급락)에 포트폴리오 전체가 함께 흔들릴 수 있습니다."},
+    {text:"\"이 자산이 지금 전부 사라져도 내 삶과 재무 목표에 치명적이지 않은가\"라는 질문에 그렇다고 답할 수 있다",
+      yes:"이 질문에 그렇다고 답할 수 있다면, 생존을 위협하지 않는 수준에서 위험을 감수하고 있다는 뜻입니다. 하우절이 강조한 '생존 우선'의 조건이기도 합니다.",
+      no:"이 질문에 답하기 어렵다면, 현재 감수하고 있는 위험의 크기가 재무적 생존선을 위협할 수 있는 수준일 가능성이 있습니다."},
+    {text:"새로운 것을 추가하기보다, 포트폴리오에서 위험한 요소(과도한 레버리지, 근거 약한 포지션)를 제거하는 데 최근 더 신경 썼다 (via negativa)",
+      yes:"탈레브는 좋은 것을 더하는 것보다 나쁜 것을 제거하는 것이 더 확실하고 효과적인 개선이라고 강조합니다. 이 원칙이 최근 실천되고 있는 것으로 보입니다.",
+      no:"새로운 종목이나 전략을 추가하는 데만 집중했다면, 기존 포트폴리오에 남아있는 위험 요소(정당화되지 않는 포지션 등)를 제거하는 작업도 함께 고려해보세요."}
+  ];
+
+  const BANDS = [
+    {max:0.1875, name:"취약한 구조", sub:"0~1개 충족", color:"var(--exit)", verb:"취약(Fragile)",
+      summary:"8개 항목 중 <b>충족된 것이 거의 없습니다.</b> 예상 밖의 충격이 왔을 때 회복이 어려운 취약한 구조일 가능성이 있습니다.",
+      acts:["가장 먼저 레버리지(신용융자·미수) 사용 여부부터 점검하세요 — 파산 경로를 차단하는 것이 최우선입니다.","단일 자산 집중도를 낮추는 것을 고려해보세요.","via negativa 원칙에 따라, 새로 사는 것보다 위험 요소를 제거하는 데 먼저 집중해보세요."]},
+    {max:0.4375, name:"부분적으로 강건함", sub:"2~3개 충족", color:"var(--sell)", verb:"부분적 강건",
+      summary:"8개 항목 중 <b>2~3개가 충족</b>됩니다. 일부 구조적 방어는 있으나, 여러 취약점이 함께 남아있을 수 있습니다.",
+      acts:["미충족 항목 중 레버리지·집중도·현금여력처럼 생존과 직결된 항목을 우선순위로 개선해보세요.","고위험 포지션의 손실 한도를 명확히 정해 컨벡시티 구조를 만들어보세요."]},
+    {max:0.6875, name:"강건한 구조", sub:"4~5개 충족", color:"var(--hold)", verb:"강건(Robust)",
+      summary:"8개 항목 중 <b>절반 이상이 충족</b>됩니다. 충격에 쉽게 무너지지 않는 강건한 구조를 상당 부분 갖췄습니다.",
+      acts:["강건함에서 한 걸음 더 나아가려면, '위기 시 매수할 현금'처럼 충격을 기회로 바꾸는 항목을 보강해보세요.","미충족 항목이 무엇인지 확인하고, 그것이 구조적 한계인지 일시적 상황인지 구분하세요."]},
+    {max:1.01, name:"반취약한 구조", sub:"6~8개 충족", color:"var(--buy)", verb:"반취약(Antifragile)",
+      summary:"8개 항목 중 <b>대부분 또는 전부가 충족</b>됩니다. 충격이 왔을 때 단순히 버티는 것을 넘어, 오히려 기회로 활용할 수 있는 구조에 가깝습니다.",
+      acts:["이 구조가 실제 위기 상황(하이일드 스프레드 사이클 모니터의 '위기 국면' 등)에서도 유지되는지 정기적으로 재점검하세요.","반취약성은 한 번 만들었다고 영구적이지 않습니다 — 포트폴리오가 커지거나 상황이 바뀌면 재검증이 필요합니다."]}
+  ];
+
+  function bandFor(frac, bands){
+    for(const b of bands){ if(frac <= b.max + 1e-9) return b; }
+    return bands[bands.length-1];
+  }
+
+  document.getElementById('list').innerHTML = ITEMS.map((it,i)=>`
+    <div class="rf-item">
+      <div class="rf-top">
+        <label>
+          <input type="checkbox" id="c${i}">
+          <span>${i+1}. ${it.text}</span>
+        </label>
+        <span class="rf-flag" id="f${i}"></span>
+      </div>
+      <div class="rf-explain" id="e${i}"></div>
+    </div>`).join('');
+
+  function update(){
+    let checked = 0;
+    ITEMS.forEach((it,i)=>{
+      const cb = document.getElementById('c'+i);
+      const on = cb.checked;
+      if(on) checked++;
+      const flagEl = document.getElementById('f'+i);
+      const explainEl = document.getElementById('e'+i);
+      const flagCol = on ? getVar('--buy') : getVar('--muted');
+      const flagText = on ? '충족' : '미충족';
+      flagEl.style.background = flagCol; flagEl.style.color = '#0e1119';
+      flagEl.textContent = flagText;
+      explainEl.innerHTML = on ? it.yes : it.no;
+    });
+    const total = ITEMS.length;
+    const frac = checked/total;
+    const band = bandFor(frac, BANDS);
+    document.getElementById('zoneName').textContent = checked+' / '+total+' 충족 — '+band.name;
+    document.getElementById('zoneSub').textContent = band.sub;
+    document.getElementById('conf').textContent = `충족 ${checked}개 / 전체 ${total}개 (${(frac*100).toFixed(0)}%)`;
+    const card = document.getElementById('actionCard');
+    const col = getVar(band.color);
+    card.style.borderLeftColor = col;
+    const v = document.getElementById('actVerb');
+    v.textContent = band.verb; v.style.background = col; v.style.color = '#0e1119';
+    document.getElementById('actHead').textContent = '종합 소견 — '+band.name;
+    document.getElementById('actSummary').innerHTML = band.summary;
+    document.getElementById('actList').innerHTML = band.acts.map(a=>'<li>'+a+'</li>').join('');
+  }
+
+  ITEMS.forEach((it,i)=>document.getElementById('c'+i).addEventListener('change', update));
+  update();
+</script>
+</body>
+</html>

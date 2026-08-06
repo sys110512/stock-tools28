@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>타이머 도구 (소음차단·7일 숙고)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,900&family=Noto+Sans+KR:wght@300;400;500;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#0e1119; --panel:#161b27; --panel-2:#1d2434; --line:#2a3344;
+    --text:#e9e7df; --muted:#8a93a6; --gold:#c8a55b; --gold-dim:#9a7e44;
+    --buy:#3fb07a; --hold:#7fae5e; --sell:#e0a13f; --exit:#e0524f; --wait:#3f82d6;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:#0a0c12;color:var(--text);font-family:"Noto Sans KR",system-ui,sans-serif;line-height:1.55;padding:22px 14px 60px;-webkit-font-smoothing:antialiased}
+  .page{
+    width:794px;max-width:100%;margin:0 auto;background:var(--ink);
+    border:1px solid var(--line);border-radius:6px;padding:28px 30px 30px;
+    box-shadow:0 18px 60px rgba(0,0,0,.5);
+  }
+  .eyebrow{font-family:"IBM Plex Mono",monospace;font-size:10.5px;letter-spacing:.26em;text-transform:uppercase;color:var(--gold);margin-bottom:10px}
+  h1{font-family:"Fraunces",serif;font-weight:900;font-size:30px;line-height:1.08;letter-spacing:-.01em}
+  h1 small{display:block;font-weight:400;font-size:14px;font-style:italic;color:var(--muted);margin-top:6px}
+  .topmeta{margin-top:12px;display:flex;flex-wrap:wrap;gap:6px 18px;font-family:"IBM Plex Mono",monospace;font-size:11px;color:var(--muted)}
+  .topmeta b{color:var(--text);font-weight:500}
+  .warn{margin-top:14px;border:1px solid var(--gold-dim);border-radius:5px;background:rgba(200,165,91,.08);padding:10px 13px;font-size:12.5px;color:#e9d9b4}
+  .warn b{color:var(--gold)}
+
+  .modulehead{margin-top:34px;padding-top:20px;border-top:2px solid var(--line)}
+  .modulehead:first-of-type{margin-top:22px}
+  .modulehead .eyebrow2{font-family:"IBM Plex Mono",monospace;font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold-dim);margin-bottom:6px}
+  .modulehead h2.mtitle{font-family:"Fraunces",serif;font-size:22px;font-weight:700}
+  .modulehead .msub{font-size:13px;color:var(--muted);margin-top:4px}
+
+  .field{margin-bottom:15px}
+  .field label{display:block;font-size:12.5px;font-weight:500;margin-bottom:5px}
+  .field label .w{font-family:"IBM Plex Mono",monospace;font-size:10px;color:var(--gold-dim);margin-left:6px}
+  .fieldrow2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  input[type=text], input[type=number], select{
+    width:100%;background:var(--panel-2);color:var(--text);border:1px solid var(--line);
+    border-radius:5px;padding:9px 11px;font-family:"Noto Sans KR",sans-serif;font-size:13px;
+  }
+  select{
+    appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--gold) 50%),linear-gradient(135deg,var(--gold) 50%,transparent 50%);
+    background-position:calc(100% - 16px) 17px,calc(100% - 11px) 17px;background-size:5px 5px,5px 5px;background-repeat:no-repeat;
+  }
+  input:focus, select:focus{outline:2px solid var(--gold-dim);outline-offset:1px}
+
+  .btn{
+    display:inline-block;font-family:"IBM Plex Mono",monospace;font-size:12px;font-weight:600;
+    padding:9px 16px;border-radius:5px;border:1px solid var(--line);background:var(--panel-2);
+    color:var(--text);cursor:pointer;letter-spacing:.03em;
+  }
+  .btn.primary{background:var(--gold);color:#0e1119;border-color:var(--gold)}
+  .btn.danger{border-color:var(--exit);color:var(--exit)}
+  .btn:hover{filter:brightness(1.1)}
+  .btnrow{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
+
+  .timerbox{border:1px solid var(--line);border-radius:6px;background:radial-gradient(120% 90% at 50% 10%,#1b2233 0%,#11151f 72%);padding:26px 20px;text-align:center;margin-top:16px}
+  .timerbox .tbig{font-family:"Fraunces",serif;font-weight:900;font-size:46px;letter-spacing:-.02em}
+  .timerbox .tlabel{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.18em;color:var(--muted);margin-bottom:8px}
+  .timerbox .tnote{font-size:12.5px;color:var(--muted);margin-top:10px}
+  .timerbox.done .tbig{color:var(--buy)}
+  .timerbox.running .tbig{color:var(--gold)}
+  .progress{height:6px;background:var(--panel-2);border-radius:3px;margin-top:14px;overflow:hidden}
+  .progress .bar{height:100%;background:var(--gold);transition:width .3s}
+
+  .itemlist{margin-top:16px;display:flex;flex-direction:column;gap:12px}
+  .itemcard{border:1px solid var(--line);border-radius:6px;background:var(--panel);padding:14px 16px}
+  .itemcard.done{border-left:3px solid var(--buy)}
+  .itemcard .ihead{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+  .itemcard .ititle{font-family:"Fraunces",serif;font-weight:700;font-size:15px}
+  .itemcard .itag{font-family:"IBM Plex Mono",monospace;font-size:10px;font-weight:700;padding:3px 9px;border-radius:3px;white-space:nowrap}
+  .itemcard .inote{font-size:12px;color:var(--muted);margin-top:6px}
+  .itemcard .iprogress{margin-top:10px}
+  .itemcard .ibtns{margin-top:10px;display:flex;gap:8px}
+  .itemcard .ibtns button{font-size:10.5px;padding:5px 10px}
+  .empty{font-size:12.5px;color:var(--muted);padding:20px;text-align:center;border:1px dashed var(--line);border-radius:6px}
+
+  .usage{margin-top:26px}
+  .usage ol{padding-left:20px;font-size:12.5px;color:#d7d4cb}
+  .usage li{margin-bottom:6px}
+  .usage li b{color:var(--gold)}
+
+  footer{margin-top:30px;border-top:1px solid var(--line);padding-top:14px}
+  .disc{font-size:11px;color:var(--muted);line-height:1.7}
+  .disc b{color:var(--gold)}
+  .src{font-family:"IBM Plex Mono",monospace;font-size:10px;color:var(--gold-dim);margin-top:8px}
+
+  @media (max-width:720px){
+    .fieldrow2{grid-template-columns:1fr}
+    .page{padding:22px 18px}
+    .timerbox .tbig{font-size:34px}
+  }
+  @media print{
+    body{background:#fff;padding:0}
+    .page{box-shadow:none;border:none;width:100%}
+    @page{size:A4;margin:12mm}
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="eyebrow">Deliberation Timers · Local-Save Tool</div>
+  <h1>타이머 도구
+    <small>결정을 미루는 것 자체를 강제하는 두 개의 타이머입니다. 계산이 아니라 시간 경과가 핵심입니다. 새로고침하거나 창을 닫아도 시작 시각이 저장되어 있어 이어서 진행됩니다.</small>
+  </h1>
+  <div class="topmeta">
+    <span>저장 방식 = <b>이 브라우저의 로컬 저장소(localStorage)</b></span>
+    <span>판단 방식 = <b>카운트다운 유틸리티</b></span>
+  </div>
+  <div class="warn"><b>중요:</b> 타이머 상태는 <b>이 파일을 연 브라우저에만</b> 저장됩니다. 다른 기기·다른 브라우저에서는 보이지 않습니다.</div>
+  <div class="warn" id="storageWarn" style="display:none;border-color:var(--exit);color:#f0b8b6"><b>알림:</b> 이 브라우저 환경에서는 자동 저장이 지원되지 않습니다. 이 창을 닫으면 타이머가 초기화되니, 같은 창을 유지한 채 사용하세요.</div>
+
+  <!-- ============ MODULE 1: 소음차단 타이머 ============ -->
+  <div class="modulehead">
+    <div class="eyebrow2">Module 1 · Noise-Blocking Timer</div>
+    <h2 class="mtitle">소음차단 타이머</h2>
+    <div class="msub">뉴스·커뮤니티·주가창을 보고 감정이 동요할 때, 즉시 판단하지 않고 정해진 시간을 흘려보내기 위한 타이머입니다.</div>
+  </div>
+
+  <div class="field">
+    <label>차단 시간 <span class="w">분</span></label>
+    <select id="noiseDuration">
+      <option value="10">10분</option>
+      <option value="20" selected>20분</option>
+      <option value="30">30분</option>
+      <option value="60">60분</option>
+    </select>
+  </div>
+  <div class="field">
+    <label>메모 <span class="w">무엇을 차단하려는지, 선택입력</span></label>
+    <input type="text" id="noiseNote" placeholder="예: 카카오 급락 뉴스 보고 흥분한 상태">
+  </div>
+
+  <div class="timerbox" id="noiseBox">
+    <div class="tlabel" id="noiseLabel">대기 중</div>
+    <div class="tbig" id="noiseBig">--:--</div>
+    <div class="progress"><div class="bar" id="noiseBar" style="width:0%"></div></div>
+    <div class="tnote" id="noiseNoteDisplay"></div>
+  </div>
+
+  <div class="btnrow">
+    <button class="btn primary" id="btnNoiseStart">시작</button>
+    <button class="btn danger" id="btnNoiseStop">중단</button>
+  </div>
+
+  <!-- ============ MODULE 2: 7일 숙고 타이머 ============ -->
+  <div class="modulehead">
+    <div class="eyebrow2">Module 2 · 7-Day Deliberation Timer</div>
+    <h2 class="mtitle">매수 전 7일 숙고 타이머</h2>
+    <div class="msub">새로운 매수 아이디어가 떠올랐을 때 즉시 실행하지 않고, 7일간 숙고 기간을 두기 위한 도구입니다. 여러 종목을 동시에 추적할 수 있습니다.</div>
+  </div>
+
+  <div class="fieldrow2">
+    <div class="field">
+      <label>검토 중인 종목/결정</label>
+      <input type="text" id="delibSubject" placeholder="예: NFC 추가매수 검토">
+    </div>
+    <div class="field">
+      <label>메모 <span class="w">선택입력</span></label>
+      <input type="text" id="delibNote" placeholder="이 아이디어가 떠오른 이유">
+    </div>
+  </div>
+
+  <div class="btnrow" style="margin-top:0">
+    <button class="btn primary" id="btnDelibStart">숙고 시작 (7일)</button>
+  </div>
+
+  <div class="itemlist" id="delibList" style="margin-top:18px"></div>
+
+  <div class="usage">
+    <h3 style="font-family:'Fraunces',serif;font-size:15px;font-weight:600;margin-bottom:10px;padding-bottom:7px;border-bottom:1px solid var(--line)">사용 방법</h3>
+    <ol>
+      <li><b>소음차단 타이머는 감정이 동요하는 그 순간 바로 시작하세요.</b> 타이머가 끝날 때까지는 해당 종목에 대한 매매 결정을 내리지 않는 것이 원칙입니다.</li>
+      <li><b>7일 숙고 타이머는 "사고 싶다"는 생각이 처음 든 순간 시작하세요.</b> 7일이 지난 뒤에도 같은 확신이 든다면, 그것은 순간적 충동이 아니라 검토를 거친 판단일 가능성이 높습니다.</li>
+      <li><b>타이머가 끝나기 전에 실행하고 싶은 충동이 든다면, 그 자체가 매매전_심리게이트를 먼저 통과해야 한다는 신호입니다.</b></li>
+      <li><b>이 창을 닫지 않고 그대로 두면 타이머가 백그라운드에서도 정확한 시각 기준으로 계산됩니다.</b> 창을 닫아도 다시 열면 저장된 시작 시각을 기준으로 이어서 표시됩니다(로컬 저장 가능 시).</li>
+    </ol>
+  </div>
+
+  <footer>
+    <div class="disc">
+      <b>본 콘텐츠는 투자 추천이 아닙니다.</b> 이 도구는 사용자가 설정한 시간이 경과했는지 표시할 뿐이며, 매수·매도를 추천하거나 판단하지 않습니다. 최종 투자 판단은 본인의 재정 상황과 위험 성향에 따라 스스로 내려야 합니다.
+    </div>
+    <div class="src">근거 자료: 나의 투자헌법(4층 하드룰 — 급등락 직후 24시간 보류) · 인지편향 성향 자가진단(사회적증거·FOMO 모듈)</div>
+  </footer>
+
+</div>
+
+<script>
+  let storageAvailable = true;
+  try{
+    localStorage.setItem('__probe__','1');
+    localStorage.removeItem('__probe__');
+  }catch(e){ storageAvailable = false; }
+  if(!storageAvailable){ document.getElementById('storageWarn').style.display = 'block'; }
+
+  let memNoise = null;
+  let memDelib = [];
+
+  function loadNoise(){
+    if(!storageAvailable) return memNoise;
+    try{ const raw = localStorage.getItem('sys_noise_timer_v1'); return raw?JSON.parse(raw):null; }catch(e){ return memNoise; }
+  }
+  function saveNoise(obj){
+    if(!storageAvailable){ memNoise = obj; return; }
+    try{ obj===null ? localStorage.removeItem('sys_noise_timer_v1') : localStorage.setItem('sys_noise_timer_v1', JSON.stringify(obj)); }catch(e){ memNoise = obj; }
+  }
+  function loadDelib(){
+    if(!storageAvailable) return memDelib;
+    try{ const raw = localStorage.getItem('sys_deliberation_items_v1'); return raw?JSON.parse(raw):[]; }catch(e){ return memDelib; }
+  }
+  function saveDelib(arr){
+    if(!storageAvailable){ memDelib = arr; return; }
+    try{ localStorage.setItem('sys_deliberation_items_v1', JSON.stringify(arr)); }catch(e){ memDelib = arr; }
+  }
+
+  function escapeHtml(str){
+    return String(str).replace(/[&<>"']/g, m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+  }
+  function getVar(name){ return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
+
+  // ===== MODULE 1: 소음차단 타이머 =====
+  function renderNoise(){
+    const state = loadNoise();
+    const box = document.getElementById('noiseBox');
+    if(!state){
+      box.className = 'timerbox';
+      document.getElementById('noiseLabel').textContent = '대기 중';
+      document.getElementById('noiseBig').textContent = '--:--';
+      document.getElementById('noiseBar').style.width = '0%';
+      document.getElementById('noiseNoteDisplay').textContent = '';
+      return;
+    }
+    const elapsedMs = Date.now() - state.startTime;
+    const totalMs = state.durationMin*60000;
+    const remainMs = totalMs - elapsedMs;
+    if(remainMs <= 0){
+      box.className = 'timerbox done';
+      document.getElementById('noiseLabel').textContent = '완료';
+      document.getElementById('noiseBig').textContent = '00:00';
+      document.getElementById('noiseBar').style.width = '100%';
+      document.getElementById('noiseNoteDisplay').textContent = (state.note?('메모: '+state.note+' · '):'')+'이제 다시 판단해도 좋습니다.';
+    } else {
+      box.className = 'timerbox running';
+      document.getElementById('noiseLabel').textContent = '진행 중';
+      const mm = Math.floor(remainMs/60000);
+      const ss = Math.floor((remainMs%60000)/1000);
+      document.getElementById('noiseBig').textContent = String(mm).padStart(2,'0')+':'+String(ss).padStart(2,'0');
+      document.getElementById('noiseBar').style.width = (elapsedMs/totalMs*100).toFixed(1)+'%';
+      document.getElementById('noiseNoteDisplay').textContent = state.note?('메모: '+state.note):'';
+    }
+  }
+
+  document.getElementById('btnNoiseStart').addEventListener('click', function(){
+    const durationMin = parseInt(document.getElementById('noiseDuration').value);
+    const note = document.getElementById('noiseNote').value;
+    saveNoise({startTime: Date.now(), durationMin, note});
+    renderNoise();
+  });
+  document.getElementById('btnNoiseStop').addEventListener('click', function(){
+    saveNoise(null);
+    renderNoise();
+  });
+
+  setInterval(renderNoise, 1000);
+  renderNoise();
+
+  // ===== MODULE 2: 7일 숙고 타이머 =====
+  const DELIB_DURATION_MS = 7*24*60*60*1000;
+
+  function renderDelib(){
+    const items = loadDelib();
+    const listEl = document.getElementById('delibList');
+    if(items.length===0){
+      listEl.innerHTML = '<div class="empty">진행 중인 숙고 항목이 없습니다.</div>';
+      return;
+    }
+    const sorted = items.slice().sort((a,b)=>a.startTime-b.startTime);
+    listEl.innerHTML = sorted.map(it=>{
+      const elapsed = Date.now()-it.startTime;
+      const remain = DELIB_DURATION_MS - elapsed;
+      const pct = Math.min(100, elapsed/DELIB_DURATION_MS*100);
+      const isDone = remain<=0;
+      let remainText;
+      if(isDone){
+        remainText = '숙고 기간 종료';
+      } else {
+        const days = Math.floor(remain/(24*60*60*1000));
+        const hours = Math.floor((remain%(24*60*60*1000))/(60*60*1000));
+        remainText = `${days}일 ${hours}시간 남음`;
+      }
+      return `<div class="itemcard ${isDone?'done':''}" data-id="${it.id}">
+        <div class="ihead">
+          <div class="ititle">${escapeHtml(it.subject||'(제목 없음)')}</div>
+          <span class="itag" style="background:${isDone?getVar('--buy'):getVar('--wait')};color:#0e1119">${isDone?'완료':remainText}</span>
+        </div>
+        ${it.note?`<div class="inote">${escapeHtml(it.note)}</div>`:''}
+        <div class="iprogress"><div class="progress"><div class="bar" style="width:${pct.toFixed(1)}%"></div></div></div>
+        <div class="ibtns">
+          <button class="btn danger" onclick="deleteDelib(${it.id})">삭제(결정 완료)</button>
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  window.deleteDelib = function(id){
+    let items = loadDelib();
+    items = items.filter(it=>it.id!==id);
+    saveDelib(items);
+    renderDelib();
+  };
+
+  document.getElementById('btnDelibStart').addEventListener('click', function(){
+    const subject = document.getElementById('delibSubject').value;
+    if(!subject){ alert('검토 중인 종목/결정을 입력해주세요.'); return; }
+    const note = document.getElementById('delibNote').value;
+    const items = loadDelib();
+    items.push({id: Date.now(), subject, note, startTime: Date.now()});
+    saveDelib(items);
+    document.getElementById('delibSubject').value = '';
+    document.getElementById('delibNote').value = '';
+    renderDelib();
+  });
+
+  setInterval(renderDelib, 1000);
+  renderDelib();
+</script>
+</body>
+</html>

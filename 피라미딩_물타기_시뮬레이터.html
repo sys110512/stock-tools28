@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>피라미딩 vs 물타기 시뮬레이터</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,900&family=Noto+Sans+KR:wght@300;400;500;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#0e1119; --panel:#161b27; --panel-2:#1d2434; --line:#2a3344;
+    --text:#e9e7df; --muted:#8a93a6; --gold:#c8a55b; --gold-dim:#9a7e44;
+    --buy:#3fb07a; --hold:#7fae5e; --sell:#e0a13f; --exit:#e0524f; --wait:#3f82d6;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:#0a0c12;color:var(--text);font-family:"Noto Sans KR",system-ui,sans-serif;line-height:1.55;padding:22px 14px 60px;-webkit-font-smoothing:antialiased}
+  .page{
+    width:794px;max-width:100%;margin:0 auto;background:var(--ink);
+    border:1px solid var(--line);border-radius:6px;padding:28px 30px 30px;
+    box-shadow:0 18px 60px rgba(0,0,0,.5);
+  }
+  .num{font-family:"IBM Plex Mono",monospace;font-variant-numeric:tabular-nums}
+  .eyebrow{font-family:"IBM Plex Mono",monospace;font-size:10.5px;letter-spacing:.26em;text-transform:uppercase;color:var(--gold);margin-bottom:10px}
+  h1{font-family:"Fraunces",serif;font-weight:900;font-size:30px;line-height:1.08;letter-spacing:-.01em}
+  h1 small{display:block;font-weight:400;font-size:14px;font-style:italic;color:var(--muted);margin-top:6px}
+  .topmeta{margin-top:12px;display:flex;flex-wrap:wrap;gap:6px 18px;font-family:"IBM Plex Mono",monospace;font-size:11px;color:var(--muted)}
+  .topmeta b{color:var(--text);font-weight:500}
+  .warn{margin-top:14px;border:1px solid var(--gold-dim);border-radius:5px;background:rgba(200,165,91,.08);padding:10px 13px;font-size:12.5px;color:#e9d9b4}
+  .warn b{color:var(--gold)}
+
+  .legend{display:flex;gap:10px;margin:16px 0 4px;flex-wrap:wrap}
+  .chip{flex:1;min-width:220px;border:1px solid var(--line);border-radius:5px;padding:10px 13px;background:var(--panel)}
+  .chip .k{font-family:"IBM Plex Mono",monospace;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold)}
+  .chip .v{font-size:12.5px;color:var(--muted);margin-top:3px}
+  .chip .v b{color:var(--text);font-weight:500}
+
+  h3.sectionh{font-family:"Fraunces",serif;font-size:15px;font-weight:600;margin-bottom:10px;padding-bottom:7px;border-bottom:1px solid var(--line)}
+  .inputgrid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}
+  .inputcol{border:1px solid var(--line);border-radius:6px;padding:14px 16px;background:var(--panel)}
+  .inputcol h4{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.12em;text-transform:uppercase;margin-bottom:12px;padding-bottom:8px;border-bottom:1px dashed var(--line)}
+  .inputcol.avgdown h4{color:var(--exit)}
+  .inputcol.pyramid h4{color:var(--buy)}
+  .field{margin-bottom:14px}
+  .field:last-child{margin-bottom:0}
+  .field label{display:block;font-size:12px;font-weight:500;margin-bottom:5px}
+  .field label .w{font-family:"IBM Plex Mono",monospace;font-size:10px;color:var(--gold-dim);margin-left:6px}
+  .sharedinputs{margin-top:16px;border:1px solid var(--line);border-radius:6px;padding:14px 16px;background:var(--panel-2)}
+  .sharedinputs .fieldrow{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
+  input[type=number]{
+    width:100%;background:var(--ink);color:var(--text);border:1px solid var(--line);
+    border-radius:5px;padding:8px 10px;font-family:"IBM Plex Mono",monospace;font-size:13px;
+  }
+  input[type=number]:focus{outline:2px solid var(--gold-dim);outline-offset:1px}
+  .hint{font-family:"IBM Plex Mono",monospace;font-size:10px;color:var(--muted);margin-top:4px}
+  .hint b{color:var(--gold)}
+
+  .resultgrid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:22px}
+  .resultcard{border:1px solid var(--line);border-radius:6px;background:var(--panel);padding:16px 18px}
+  .resultcard.avgdown{border-top:3px solid var(--exit)}
+  .resultcard.pyramid{border-top:3px solid var(--buy)}
+  .resultcard .rtitle{font-family:"Fraunces",serif;font-weight:700;font-size:16px;margin-bottom:12px}
+  .rrow{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px dashed var(--line);font-size:12.5px}
+  .rrow:last-child{border-bottom:none}
+  .rrow .rk{color:var(--muted)}
+  .rrow .rv{font-family:"IBM Plex Mono",monospace;font-weight:600}
+  .rrow .rv.pos{color:var(--buy)}
+  .rrow .rv.neg{color:var(--exit)}
+
+  .actions{margin-top:22px}
+  .actionCard{border:1px solid var(--line);border-left-width:4px;border-radius:6px;background:var(--panel);padding:16px 18px}
+  .actSummary{font-size:13.5px;color:#d7d4cb;margin-bottom:11px}
+  .actSummary b{color:var(--gold);font-weight:500}
+  .actList{list-style:none}
+  .actList li{position:relative;padding:6px 0 6px 22px;font-size:12.5px;border-bottom:1px dashed var(--line)}
+  .actList li:last-child{border-bottom:none}
+  .actList li::before{content:"";position:absolute;left:2px;top:13px;width:7px;height:7px;border-radius:50%;background:var(--gold)}
+  .actList li b{font-weight:700}
+  .actverb{display:inline-block;font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.1em;padding:3px 9px;border-radius:4px;margin-bottom:10px;font-weight:600}
+
+  .usage{margin-top:26px}
+  .usage ol{padding-left:20px;font-size:12.5px;color:#d7d4cb}
+  .usage li{margin-bottom:6px}
+  .usage li b{color:var(--gold)}
+
+  footer{margin-top:30px;border-top:1px solid var(--line);padding-top:14px}
+  .disc{font-size:11px;color:var(--muted);line-height:1.7}
+  .disc b{color:var(--gold)}
+  .src{font-family:"IBM Plex Mono",monospace;font-size:10px;color:var(--gold-dim);margin-top:8px}
+
+  @media (max-width:720px){
+    .inputgrid{grid-template-columns:1fr}
+    .resultgrid{grid-template-columns:1fr}
+    .sharedinputs .fieldrow{grid-template-columns:1fr}
+    .page{padding:22px 18px}
+  }
+  @media print{
+    body{background:#fff;padding:0}
+    .page{box-shadow:none;border:none;width:100%}
+    @page{size:A4;margin:12mm}
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="eyebrow">Position Sizing Comparison · Pyramiding vs Averaging Down</div>
+  <h1>피라미딩 vs 물타기 시뮬레이터
+    <small>같은 최초 매수 조건에서, 하락 시 추가매수(물타기)와 상승 시 추가매수(피라미딩) 중 어느 쪽이 평단가·최종 손익에 어떤 차이를 만드는지 나란히 계산합니다.</small>
+  </h1>
+  <div class="topmeta">
+    <span>판단 방식 = <b>정량 시뮬레이션 (두 전략 비교)</b></span>
+    <span>결과는 <b>검증할 가설</b>이며 특정 전략의 우열을 선언하지 않습니다</span>
+  </div>
+  <div class="warn"><b>핵심 차이:</b> 물타기는 가격이 <b>매수 논리와 반대로(하락)</b> 움직일 때 추가 자금을 투입하고, 피라미딩은 가격이 <b>매수 논리와 같은 방향으로(상승)</b> 움직일 때, 즉 논리가 이미 확인된 뒤에 추가 자금을 투입합니다. 이 구조적 차이가 리스크의 성격을 완전히 바꿉니다.</div>
+
+  <div class="legend">
+    <div class="chip">
+      <div class="k">물타기의 함정</div>
+      <div class="v">평단가는 낮아지지만, <b>매수 논리가 틀렸을 가능성이 있는 상황에 더 많은 돈을 투입</b>하는 구조입니다. 손실회피 편향과 결합하기 쉽습니다.</div>
+    </div>
+    <div class="chip">
+      <div class="k">피라미딩의 함정</div>
+      <div class="v">논리가 검증된 뒤 매수하지만, <b>평단가가 높아져 이후 조정이 오면 이익을 더 빨리 반납</b>할 수 있습니다.</div>
+    </div>
+  </div>
+
+  <div class="inputgrid">
+    <div class="inputcol avgdown">
+      <h4>물타기 시나리오 (하락 시 추가매수)</h4>
+      <div class="field">
+        <label>추가매수 시점의 하락률 <span class="w">%, 최초매수가 대비</span></label>
+        <input type="number" id="dropPct" value="20" min="0" step="1">
+      </div>
+      <div class="field">
+        <label>추가매수 배수 <span class="w">최초 수량 대비, 배</span></label>
+        <input type="number" id="avgdownMultiple" value="1.0" min="0" step="0.1">
+      </div>
+    </div>
+    <div class="inputcol pyramid">
+      <h4>피라미딩 시나리오 (상승 시 추가매수)</h4>
+      <div class="field">
+        <label>추가매수 시점의 상승률 <span class="w">%, 최초매수가 대비</span></label>
+        <input type="number" id="risePct" value="20" min="0" step="1">
+      </div>
+      <div class="field">
+        <label>추가매수 배수 <span class="w">최초 수량 대비, 배</span></label>
+        <input type="number" id="pyramidMultiple" value="0.5" min="0" step="0.1">
+      </div>
+    </div>
+  </div>
+
+  <div class="sharedinputs">
+    <h4 style="font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);margin-bottom:10px">공통 입력</h4>
+    <div class="fieldrow">
+      <div class="field">
+        <label>최초 매수가 <span class="w">원</span></label>
+        <input type="number" id="entryPrice" value="50000" min="1" step="100">
+      </div>
+      <div class="field">
+        <label>최초 매수 수량 <span class="w">주</span></label>
+        <input type="number" id="entryQty" value="100" min="1" step="1">
+      </div>
+      <div class="field">
+        <label>최종 평가 주가 <span class="w">원, 두 전략 공통 시나리오</span></label>
+        <input type="number" id="finalPrice" value="55000" min="0" step="100">
+      </div>
+    </div>
+    <div class="hint">힌트: 최종 평가 주가는 <b>하나의 공통 시나리오</b>로 두 전략에 동일하게 적용됩니다. 이 가격을 바꿔가며 여러 시나리오를 비교해보세요.</div>
+  </div>
+
+  <div class="resultgrid">
+    <div class="resultcard avgdown">
+      <div class="rtitle">물타기 결과</div>
+      <div class="rrow"><span class="rk">2차 매수가</span><span class="rv" id="ad_price2">—</span></div>
+      <div class="rrow"><span class="rk">2차 매수 수량</span><span class="rv" id="ad_qty2">—</span></div>
+      <div class="rrow"><span class="rk">총 보유 수량</span><span class="rv" id="ad_totalQty">—</span></div>
+      <div class="rrow"><span class="rk">총 투입 자금</span><span class="rv" id="ad_totalCost">—</span></div>
+      <div class="rrow"><span class="rk">평단가</span><span class="rv" id="ad_avgCost">—</span></div>
+      <div class="rrow"><span class="rk">최종 평가금액</span><span class="rv" id="ad_finalValue">—</span></div>
+      <div class="rrow"><span class="rk">손익</span><span class="rv" id="ad_pnl">—</span></div>
+      <div class="rrow"><span class="rk">손익률</span><span class="rv" id="ad_pnlPct">—</span></div>
+    </div>
+    <div class="resultcard pyramid">
+      <div class="rtitle">피라미딩 결과</div>
+      <div class="rrow"><span class="rk">2차 매수가</span><span class="rv" id="py_price2">—</span></div>
+      <div class="rrow"><span class="rk">2차 매수 수량</span><span class="rv" id="py_qty2">—</span></div>
+      <div class="rrow"><span class="rk">총 보유 수량</span><span class="rv" id="py_totalQty">—</span></div>
+      <div class="rrow"><span class="rk">총 투입 자금</span><span class="rv" id="py_totalCost">—</span></div>
+      <div class="rrow"><span class="rk">평단가</span><span class="rv" id="py_avgCost">—</span></div>
+      <div class="rrow"><span class="rk">최종 평가금액</span><span class="rv" id="py_finalValue">—</span></div>
+      <div class="rrow"><span class="rk">손익</span><span class="rv" id="py_pnl">—</span></div>
+      <div class="rrow"><span class="rk">손익률</span><span class="rv" id="py_pnlPct">—</span></div>
+    </div>
+  </div>
+
+  <div class="actions">
+    <h3 class="sectionh">비교 요약</h3>
+    <div class="actionCard" id="actionCard">
+      <span class="actverb" id="actVerb"></span>
+      <div class="actSummary" id="actSummary"></div>
+      <ul class="actList" id="actList"></ul>
+    </div>
+  </div>
+
+  <div class="usage">
+    <h3 class="sectionh">사용 방법</h3>
+    <div class="usagenote" style="font-size:12px;color:#8a93a6;margin-bottom:10px;line-height:1.7">입력값은 <b style="color:#c8a55b">저장되지 않습니다</b>. 새로고침하거나 창을 닫으면 초기화되니, 남겨야 할 결과는 화면을 캡처하거나 따로 기록해두세요.</div>
+    <ol>
+      <li><b>최종 평가 주가를 여러 시나리오로 바꿔가며 반복 계산해보세요.</b> 하락 반전 시나리오, 추가 상승 시나리오, 원금 회복 시나리오 등을 각각 넣어보면 두 전략의 구조적 차이가 뚜렷하게 드러납니다.</li>
+      <li><b>이 도구는 "어느 전략이 항상 옳다"를 말하지 않습니다.</b> 물타기는 매수 논리가 실제로 유효할 때만 정당화될 수 있고, 피라미딩은 상승분을 다시 반납할 위험을 항상 안고 있습니다.</li>
+      <li><b>물타기를 선택하기 전에는 반드시 자문하세요:</b> "지금 추가매수는 매수 논리가 여전히 유효해서인가, 아니면 평단가를 낮춰 손실을 만회하고 싶어서인가?" — 후자라면 매매전_심리게이트의 만회매매 금지 항목에 해당할 수 있습니다.</li>
+      <li><b>피라미딩을 선택하기 전에는 자문하세요:</b> "이 상승이 매수 논리가 검증된 결과인가, 아니면 단순한 가격 모멘텀에 편승하는 것인가?"</li>
+      <li><b>결과 수치는 세전 기준이며, 거래세·수수료·슬리피지는 반영되지 않았습니다.</b> 실제 비용을 반영하면 손익률은 다소 낮아질 수 있습니다.</li>
+    </ol>
+  </div>
+
+  <footer>
+    <div class="disc">
+      <b>본 콘텐츠는 투자 추천이 아닙니다.</b> 이 시뮬레이터는 사용자가 입력한 가정(하락률·상승률·추가매수 배수·최종 주가)에 따른 산술적 결과를 보여줄 뿐이며, 물타기나 피라미딩 중 어느 전략을 추천하지 않습니다. 실제 결과는 세금·수수료·슬리피지 등에 따라 달라질 수 있습니다. 최종 투자 판단은 본인의 재정 상황과 위험 성향에 따라 스스로 내려야 합니다.
+    </div>
+    <div class="src">근거 자료: 제시 리버모어 「어느 주식투자자의 회상」(피라미딩 개념) · 심리적 계좌·처분효과(카너먼) · 매매전_심리게이트(같은 폴더)</div>
+  </footer>
+
+</div>
+
+<script>
+  function fmt(n){
+    if(Math.abs(n)>=1e8) return (n/1e8).toFixed(2)+'억원';
+    if(Math.abs(n)>=1e4) return (n/1e4).toFixed(1)+'만원';
+    return Math.round(n).toLocaleString()+'원';
+  }
+  function fmtQty(n){ return Math.round(n*10)/10 + '주'; }
+  function getVar(name){ return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
+
+  function computeStrategy(entryPrice, entryQty, pctChange, direction, multiple){
+    const price2 = direction==='down' ? entryPrice*(1-pctChange/100) : entryPrice*(1+pctChange/100);
+    const qty2 = entryQty * multiple;
+    const totalQty = entryQty + qty2;
+    const totalCost = entryQty*entryPrice + qty2*price2;
+    const avgCost = totalQty>0 ? totalCost/totalQty : 0;
+    return {price2, qty2, totalQty, totalCost, avgCost};
+  }
+
+  function renderCard(prefix, r, finalPrice){
+    const finalValue = r.totalQty * finalPrice;
+    const pnl = finalValue - r.totalCost;
+    const pnlPct = r.totalCost>0 ? (pnl/r.totalCost*100) : 0;
+    document.getElementById(prefix+'_price2').textContent = fmt(r.price2);
+    document.getElementById(prefix+'_qty2').textContent = fmtQty(r.qty2);
+    document.getElementById(prefix+'_totalQty').textContent = fmtQty(r.totalQty);
+    document.getElementById(prefix+'_totalCost').textContent = fmt(r.totalCost);
+    document.getElementById(prefix+'_avgCost').textContent = fmt(r.avgCost);
+    document.getElementById(prefix+'_finalValue').textContent = fmt(finalValue);
+    const pnlEl = document.getElementById(prefix+'_pnl');
+    pnlEl.textContent = (pnl>=0?'+':'')+fmt(pnl);
+    pnlEl.className = 'rv '+(pnl>=0?'pos':'neg');
+    const pnlPctEl = document.getElementById(prefix+'_pnlPct');
+    pnlPctEl.textContent = (pnlPct>=0?'+':'')+pnlPct.toFixed(1)+'%';
+    pnlPctEl.className = 'rv '+(pnlPct>=0?'pos':'neg');
+    return {finalValue, pnl, pnlPct};
+  }
+
+  function compute(){
+    const entryPrice = parseFloat(document.getElementById('entryPrice').value) || 0;
+    const entryQty = parseFloat(document.getElementById('entryQty').value) || 0;
+    const finalPrice = parseFloat(document.getElementById('finalPrice').value) || 0;
+    const dropPct = parseFloat(document.getElementById('dropPct').value) || 0;
+    const avgdownMultiple = parseFloat(document.getElementById('avgdownMultiple').value) || 0;
+    const risePct = parseFloat(document.getElementById('risePct').value) || 0;
+    const pyramidMultiple = parseFloat(document.getElementById('pyramidMultiple').value) || 0;
+
+    const adResult = computeStrategy(entryPrice, entryQty, dropPct, 'down', avgdownMultiple);
+    const pyResult = computeStrategy(entryPrice, entryQty, risePct, 'up', pyramidMultiple);
+
+    const ad = renderCard('ad', adResult, finalPrice);
+    const py = renderCard('py', pyResult, finalPrice);
+
+    const card = document.getElementById('actionCard');
+    const v = document.getElementById('actVerb');
+    let verb, col, summary;
+    const avgCostDiff = adResult.avgCost - pyResult.avgCost;
+    const pnlDiff = ad.pnl - py.pnl;
+
+    if(Math.abs(pnlDiff) < 1){
+      verb = "동일"; col = getVar('--wait');
+      summary = `이 최종 주가(${fmt(finalPrice)}) 시나리오에서는 두 전략의 손익이 <b>거의 동일</b>합니다. 하지만 평단가는 물타기 ${fmt(adResult.avgCost)}, 피라미딩 ${fmt(pyResult.avgCost)}로 ${Math.abs(avgCostDiff)<1?'비슷':'다르며'}, 각각 도달 과정에서 감수한 리스크의 성격이 다릅니다.`;
+    } else if(pnlDiff > 0){
+      verb = "물타기가 유리"; col = getVar('--sell');
+      summary = `이 시나리오에서는 물타기 전략의 손익(${ad.pnl>=0?'+':''}${fmt(ad.pnl)})이 피라미딩(${py.pnl>=0?'+':''}${fmt(py.pnl)})보다 <b>${fmt(Math.abs(pnlDiff))} 더 좋습니다.</b> 다만 이는 하락 이후 가격이 반등했을 때만 성립하는 결과이며, 하락이 지속됐다면 정반대 결과가 나왔을 것입니다.`;
+    } else {
+      verb = "피라미딩이 유리"; col = getVar('--buy');
+      summary = `이 시나리오에서는 피라미딩 전략의 손익(${py.pnl>=0?'+':''}${fmt(py.pnl)})이 물타기(${ad.pnl>=0?'+':''}${fmt(ad.pnl)})보다 <b>${fmt(Math.abs(pnlDiff))} 더 좋습니다.</b> 상승 추세가 계속됐다는 전제 하의 결과이며, 추가매수 이후 조정이 왔다면 결과가 달라질 수 있습니다.`;
+    }
+
+    card.style.borderLeftColor = col;
+    v.textContent = verb; v.style.background = col; v.style.color = '#0e1119';
+    document.getElementById('actSummary').innerHTML = summary;
+    document.getElementById('actList').innerHTML = [
+      `물타기는 <b>총 투입자금이 ${fmt(adResult.totalCost)}</b>로, 하락 국면(매수 논리가 흔들릴 수 있는 상황)에서 자금을 추가로 묶습니다.`,
+      `피라미딩은 <b>총 투입자금이 ${fmt(pyResult.totalCost)}</b>로, 상승이 이미 확인된 뒤에만 자금을 추가하지만 평단가가 ${fmt(pyResult.avgCost)}로 높아집니다.`,
+      `이 결과는 <b>하나의 최종 주가 가정</b>에 대한 것입니다. 최종 평가 주가를 바꿔가며 여러 시나리오(추가 하락, 추가 상승, 원금 회복)를 반드시 함께 확인하세요.`
+    ].map(a=>'<li>'+a+'</li>').join('');
+  }
+
+  ['entryPrice','entryQty','finalPrice','dropPct','avgdownMultiple','risePct','pyramidMultiple'].forEach(id=>{
+    document.getElementById(id).addEventListener('input', compute);
+  });
+  compute();
+</script>
+</body>
+</html>

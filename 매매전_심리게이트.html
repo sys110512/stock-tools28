@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>매매 전 심리 게이트</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,900&family=Noto+Sans+KR:wght@300;400;500;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#0e1119; --panel:#161b27; --panel-2:#1d2434; --line:#2a3344;
+    --text:#e9e7df; --muted:#8a93a6; --gold:#c8a55b; --gold-dim:#9a7e44;
+    --buy:#3fb07a; --hold:#7fae5e; --sell:#e0a13f; --exit:#e0524f; --wait:#3f82d6;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:#0a0c12;color:var(--text);font-family:"Noto Sans KR",system-ui,sans-serif;line-height:1.55;padding:22px 14px 60px;-webkit-font-smoothing:antialiased}
+  .page{
+    width:794px;max-width:100%;margin:0 auto;background:var(--ink);
+    border:1px solid var(--line);border-radius:6px;padding:28px 30px 30px;
+    box-shadow:0 18px 60px rgba(0,0,0,.5);
+  }
+  .num{font-family:"IBM Plex Mono",monospace;font-variant-numeric:tabular-nums}
+  .eyebrow{font-family:"IBM Plex Mono",monospace;font-size:10.5px;letter-spacing:.26em;text-transform:uppercase;color:var(--gold);margin-bottom:10px}
+  h1{font-family:"Fraunces",serif;font-weight:900;font-size:30px;line-height:1.08;letter-spacing:-.01em}
+  h1 small{display:block;font-weight:400;font-size:14px;font-style:italic;color:var(--muted);margin-top:6px}
+  .topmeta{margin-top:12px;display:flex;flex-wrap:wrap;gap:6px 18px;font-family:"IBM Plex Mono",monospace;font-size:11px;color:var(--muted)}
+  .topmeta b{color:var(--text);font-weight:500}
+  .warn{margin-top:14px;border:1px solid var(--gold-dim);border-radius:5px;background:rgba(200,165,91,.08);padding:10px 13px;font-size:12.5px;color:#e9d9b4}
+  .warn b{color:var(--gold)}
+
+  .legend{display:flex;gap:10px;margin:16px 0 4px;flex-wrap:wrap}
+  .chip{flex:1;min-width:220px;border:1px solid var(--line);border-radius:5px;padding:10px 13px;background:var(--panel)}
+  .chip .k{font-family:"IBM Plex Mono",monospace;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold)}
+  .chip .v{font-size:12.5px;color:var(--muted);margin-top:3px}
+  .chip .v b{color:var(--text);font-weight:500}
+
+  .badge{margin-top:16px;border:1px solid var(--line);border-radius:6px;background:var(--panel);padding:18px 20px;text-align:center}
+  .badge .stage{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.18em;color:var(--muted)}
+  .zoneName{font-family:"Fraunces",serif;font-weight:900;font-size:24px;margin:5px 0 3px}
+  .zoneSub{font-size:13px;color:var(--muted)}
+  .conf{margin-top:10px;font-family:"IBM Plex Mono",monospace;font-size:11px;color:var(--gold-dim)}
+
+  .actions{margin-top:20px}
+  .actionCard{border:1px solid var(--line);border-left-width:4px;border-radius:6px;background:var(--panel);padding:16px 18px}
+  .actSummary{font-size:13.5px;color:#d7d4cb;margin-bottom:11px}
+  .actSummary b{color:var(--gold);font-weight:500}
+  .actList{list-style:none}
+  .actList li{position:relative;padding:6px 0 6px 22px;font-size:12.5px;border-bottom:1px dashed var(--line)}
+  .actList li:last-child{border-bottom:none}
+  .actList li::before{content:"";position:absolute;left:2px;top:13px;width:7px;height:7px;border-radius:50%;background:var(--gold)}
+  .actList li b{font-weight:700}
+  .actverb{display:inline-block;font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.1em;padding:3px 9px;border-radius:4px;margin-bottom:10px;font-weight:600}
+
+  .redflags{margin-top:16px;display:flex;flex-direction:column;gap:8px}
+  .rf-item{border:1px solid var(--line);border-radius:5px;background:var(--panel);padding:11px 13px}
+  .rf-item .rf-top{display:flex;justify-content:space-between;align-items:flex-start;font-size:13.5px;font-weight:500;gap:10px}
+  .rf-item .rf-flag{font-family:"IBM Plex Mono",monospace;font-size:10px;font-weight:700;padding:3px 9px;border-radius:3px;white-space:nowrap;margin-top:2px}
+  .rf-item .rf-explain{font-size:12.5px;color:var(--muted);margin-top:7px;line-height:1.6;padding-left:25px}
+  .rf-item .rf-explain b{color:var(--gold)}
+  .rf-item label{display:flex;align-items:flex-start;gap:9px;cursor:pointer;flex:1;font-weight:500}
+  .rf-item input[type=checkbox]{width:18px;height:18px;margin-top:1px;accent-color:var(--gold);flex-shrink:0;cursor:pointer}
+  .rf-item.hardrule{border-left:3px solid var(--gold-dim)}
+
+  .grouplabel{margin-top:18px;font-family:"IBM Plex Mono",monospace;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold-dim);padding-bottom:6px;border-bottom:1px solid var(--line)}
+
+  .usage{margin-top:26px}
+  .usage ol{padding-left:20px;font-size:12.5px;color:#d7d4cb}
+  .usage li{margin-bottom:6px}
+  .usage li b{color:var(--gold)}
+
+  footer{margin-top:30px;border-top:1px solid var(--line);padding-top:14px}
+  .disc{font-size:11px;color:var(--muted);line-height:1.7}
+  .disc b{color:var(--gold)}
+  .src{font-family:"IBM Plex Mono",monospace;font-size:10px;color:var(--gold-dim);margin-top:8px}
+
+  @media (max-width:720px){
+    .page{padding:22px 18px}
+  }
+  @media print{
+    body{background:#fff;padding:0}
+    .page{box-shadow:none;border:none;width:100%}
+    @page{size:A4;margin:12mm}
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="eyebrow">Pre-Trade Psychological Gate · Single Purpose Tool</div>
+  <h1>매매 전 심리 게이트
+    <small>지금 하려는 "이 매매"를 실행해도 되는지 즉석에서 판정하는 30초 도구입니다. 일반적인 성향 진단이 아니라, 지금 이 순간에 대한 실시간 체크입니다.</small>
+  </h1>
+  <div class="topmeta">
+    <span>판단 방식 = <b>실시간 실행 게이트 (전부 통과해야 실행)</b></span>
+    <span>근거 = <b>나의 투자헌법 3층 심리 게이트 + 4층 하드룰</b></span>
+  </div>
+  <div class="warn"><b>사용 시점:</b> 매수·매도 버튼을 누르기 <b>직전</b>에 사용하세요. 항목 하나라도 통과하지 못하면, 다른 조건이 아무리 좋아도 최소 24시간은 실행을 보류하는 것이 투자헌법의 원칙입니다.</div>
+
+  <div class="legend">
+    <div class="chip">
+      <div class="k">이 게이트가 확인하는 것</div>
+      <div class="v">종목의 좋고 나쁨이 아니라, <b>지금 이 순간의 내 심리 상태</b>가 판단을 흐리고 있지 않은지만 확인합니다.</div>
+    </div>
+    <div class="chip">
+      <div class="k">하나라도 실패하면 보류</div>
+      <div class="v">4층 하드룰은 예외가 없습니다. <b>"이번만은 괜찮다"는 생각이 드는 순간이 바로 이 게이트가 필요한 순간</b>입니다.</div>
+    </div>
+  </div>
+
+  <div class="badge">
+    <div class="stage">현재 판정</div>
+    <div class="zoneName" id="zoneName">계산 대기</div>
+    <div class="zoneSub" id="zoneSub"></div>
+    <div class="conf" id="conf"></div>
+  </div>
+
+  <div class="actions">
+    <h3 id="actHead" style="font-family:'Fraunces',serif;font-size:15px;font-weight:600;margin-bottom:10px;padding-bottom:7px;border-bottom:1px solid var(--line)">판정 근거</h3>
+    <div class="actionCard" id="actionCard">
+      <span class="actverb" id="actVerb"></span>
+      <div class="actSummary" id="actSummary"></div>
+      <ul class="actList" id="actList"></ul>
+    </div>
+  </div>
+
+  <div class="grouplabel">4층 하드룰 — 협상 불가 (예외 없음)</div>
+  <div class="redflags" id="hard_list" style="margin-top:14px"></div>
+
+  <div class="grouplabel">심리 게이트 — 이 매매에 대한 최종 확인</div>
+  <div class="redflags" id="soft_list" style="margin-top:14px"></div>
+
+  <div class="usage">
+    <h3 style="font-family:'Fraunces',serif;font-size:15px;font-weight:600;margin-bottom:10px;padding-bottom:7px;border-bottom:1px solid var(--line)">사용 방법</h3>
+    <div class="usagenote" style="font-size:12px;color:#8a93a6;margin-bottom:10px;line-height:1.7">입력값은 <b style="color:#c8a55b">저장되지 않습니다</b>. 새로고침하거나 창을 닫으면 초기화되니, 남겨야 할 결과는 화면을 캡처하거나 따로 기록해두세요.</div>
+    <ol>
+      <li><b>매수·매도를 실행하기 직전, 딱 30초만 투자해 7개 항목에 모두 체크해보세요.</b> "통과한다"고 체크하는 것이지, 원하는 답을 체크하는 것이 아닙니다.</li>
+      <li><b>7개 항목이 모두 통과되면 계획대로 실행하세요.</b> 단, 이 게이트는 심리 상태만 확인할 뿐 종목 자체의 펀더멘털·밸류에이션은 확인하지 않습니다 — 그 부분은 이 폴더의 다른 도구로 별도 점검하세요.</li>
+      <li><b>1개라도 미통과라면 최소 24시간 실행을 보류하세요.</b> "이번은 특별하다"는 생각이 든다면, 그것 자체가 4층 하드룰이 막으려는 바로 그 상황입니다.</li>
+      <li><b>미통과 항목이 반복해서 같은 것이라면, 그것이 나의 1순위 감시 대상입니다.</b> '인지편향 성향 자가진단' 도구로 그 편향을 더 깊이 점검해보세요.</li>
+    </ol>
+  </div>
+
+  <footer>
+    <div class="disc">
+      <b>본 콘텐츠는 투자 추천이 아닙니다.</b> 이 도구는 사용자가 스스로 응답한 체크 항목을 근거로 실행 보류 여부를 안내할 뿐이며, 특정 종목의 매수·매도를 추천하거나 저평가·고평가를 판단하지 않습니다. 최종 투자 판단은 본인의 재정 상황과 위험 성향에 따라 스스로 내려야 합니다.
+    </div>
+    <div class="src">근거 자료: 나의 투자헌법(3층 의사결정 엔진 — 심리 게이트, 4층 충동 차단 룰) · 대니얼 카너먼 「생각에 관한 생각」(시스템1/시스템2)</div>
+  </footer>
+
+</div>
+
+<script>
+  function getVar(name){ return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
+
+  const HARD_ITEMS = [
+    {text:"오늘은 음주 다음날이 아니다",
+      yes:"음주 다음날이 아니므로 충동적 판단 위험이 낮은 상태입니다.",
+      no:"음주 다음날에는 충동성이 높아져 판단력이 떨어집니다. 4층 하드룰에 따라 오늘은 신규 매매를 하지 않는 것이 원칙입니다."},
+    {text:"이 종목이 급등·급락한 직후 24시간 이내가 아니다",
+      yes:"24시간 이상 지나 감정이 어느 정도 가라앉은 상태에서 판단하고 있습니다.",
+      no:"급등락 직후에는 감정이 판단을 지배하기 쉽습니다. 24시간을 기다린 뒤 다시 판단하는 것이 원칙입니다."},
+    {text:"이 결정은 타인의 말이 아니라 내 분석에서 나왔다",
+      yes:"스스로의 분석에서 나온 결정이라면 확증편향·귀얇음의 영향이 상대적으로 적은 상태입니다.",
+      no:"타인의 발언이 계기가 된 결정이라면, 그 정보는 '참고'로만 받고 24시간 대기와 별도 분석을 거쳐야 합니다."},
+    {text:"손실을 만회하려는 목적의 매매가 아니다",
+      yes:"만회 목적이 아니라면 감정적 보복 매매(revenge trading) 위험이 낮은 상태입니다.",
+      no:"손실을 빨리 되찾으려는 목적이라면 이는 전형적인 만회매매 패턴입니다. 4층 하드룰상 금지된 매매 동기입니다."}
+  ];
+
+  const SOFT_ITEMS = [
+    {text:"'본전' 가격이나 매수단가에 판단이 묶여 있지 않다",
+      yes:"가격이 아니라 현재 정보와 논리로 판단하고 있습니다.",
+      no:"본전이나 매수단가에 판단이 묶여 있다면 앵커링이 작동하고 있는 상태입니다. '오늘 처음 이 가격에 산다면?' 질문으로 재평가하세요."},
+    {text:"이 매매 후에도 계좌별 비중 상한(가치·스윙)을 넘지 않는다",
+      yes:"비중 상한 내에서 이루어지는 매매라 계좌 분리 원칙이 지켜지고 있습니다.",
+      no:"비중 상한을 넘는다면 그 자체로 룰 위반입니다. 상한 내로 조정한 뒤에만 실행하세요."},
+    {text:"이 결론에 도달하는 데 충분한 시간을 들였다 (몇 초 만의 즉흥 판단이 아니다)",
+      yes:"충분한 시간을 들였다면 시스템2(신중한 검증)가 개입했을 가능성이 높습니다.",
+      no:"몇 초 만에 나온 결론이라면 시스템1(직관)이 주도했을 가능성이 큽니다. 최소한의 체크리스트 검증 시간을 먼저 확보하세요 — 카너먼이 강조한 대표적 위험 신호입니다."}
+  ];
+
+  const ALL_ITEMS = [...HARD_ITEMS.map(it=>({...it, group:'hard'})), ...SOFT_ITEMS.map(it=>({...it, group:'soft'}))];
+
+  function renderList(containerId, items, offset, isHard){
+    document.getElementById(containerId).innerHTML = items.map((it,i)=>`
+      <div class="rf-item ${isHard?'hardrule':''}">
+        <div class="rf-top">
+          <label>
+            <input type="checkbox" id="gate_c${offset+i}">
+            <span>${it.text}</span>
+          </label>
+          <span class="rf-flag" id="gate_f${offset+i}"></span>
+        </div>
+        <div class="rf-explain" id="gate_e${offset+i}"></div>
+      </div>`).join('');
+  }
+  renderList('hard_list', HARD_ITEMS, 0, true);
+  renderList('soft_list', SOFT_ITEMS, HARD_ITEMS.length, false);
+
+  function update(){
+    let passCount = 0;
+    let hardFail = 0;
+    ALL_ITEMS.forEach((it,i)=>{
+      const cb = document.getElementById('gate_c'+i);
+      const on = cb.checked;
+      if(on) passCount++;
+      if(!on && it.group==='hard') hardFail++;
+      const flagEl = document.getElementById('gate_f'+i);
+      const explainEl = document.getElementById('gate_e'+i);
+      const flagCol = on ? getVar('--buy') : getVar('--exit');
+      const flagText = on ? '통과' : '미통과';
+      flagEl.style.background = flagCol; flagEl.style.color = '#0e1119';
+      flagEl.textContent = flagText;
+      explainEl.innerHTML = on ? it.yes : it.no;
+    });
+
+    const total = ALL_ITEMS.length;
+    const failCount = total - passCount;
+    let verdict;
+    if(failCount === 0){
+      verdict = {name:"실행 가능", sub:"7개 항목 모두 통과 — 계획대로 실행", color:"var(--buy)", verb:"부합",
+        summary:"심리 게이트 <b>7개 항목을 모두 통과</b>했습니다. 지금 이 순간의 심리 상태가 판단을 흐리고 있다는 신호는 없습니다.",
+        acts:["단, 이 게이트는 심리 상태만 확인합니다. 종목 자체의 펀더멘털·밸류에이션·비중 계산은 이 폴더의 다른 도구로 별도 확인하세요.","실행 후에는 저널에 이 판단의 근거와 확신도를 기록해두세요."]};
+    } else if(hardFail > 0){
+      verdict = {name:"실행 보류 (하드룰 위반)", sub:`4층 하드룰 중 ${hardFail}개 미통과 — 예외 없이 보류`, color:"var(--exit)", verb:"미달",
+        summary:`4층 하드룰(협상 불가) 중 <b>${hardFail}개 항목이 미통과</b>되었습니다. 투자헌법상 이 경우는 예외 없이 최소 24시간 실행을 보류해야 합니다.`,
+        acts:["'이번만은 괜찮다'는 생각이 든다면, 그것이 바로 4층 하드룰이 막으려는 상황입니다.","24시간 후 같은 항목을 다시 체크해 실제로 통과하는지 재확인하세요."]};
+    } else {
+      verdict = {name:"실행 보류 (심리게이트 미달)", sub:`심리 게이트 ${failCount}개 미통과 — 24시간 대기 권장`, color:"var(--sell)", verb:"부분부합",
+        summary:`4층 하드룰은 통과했지만, 심리 게이트 중 <b>${failCount}개 항목이 미통과</b>되었습니다. 투자헌법 STEP C 기준으로는 실행을 보류하거나 비중을 축소하는 것이 원칙입니다.`,
+        acts:["미통과 항목의 설명을 다시 읽고, 그 편향이 이번 판단에 구체적으로 어떻게 개입했는지 점검하세요.","실행하더라도 계획했던 비중보다 축소하는 것을 고려해보세요."]};
+    }
+
+    document.getElementById('zoneName').textContent = verdict.name;
+    document.getElementById('zoneSub').textContent = verdict.sub;
+    document.getElementById('conf').textContent = `통과 ${passCount} / 전체 ${total} · 하드룰 미통과 ${hardFail}개`;
+    const card = document.getElementById('actionCard');
+    const col = getVar(verdict.color);
+    card.style.borderLeftColor = col;
+    const v = document.getElementById('actVerb');
+    v.textContent = verdict.verb; v.style.background = col; v.style.color = '#0e1119';
+    document.getElementById('actSummary').innerHTML = verdict.summary;
+    document.getElementById('actList').innerHTML = verdict.acts.map(a=>'<li>'+a+'</li>').join('');
+  }
+
+  ALL_ITEMS.forEach((it,i)=>{
+    document.getElementById('gate_c'+i).addEventListener('change', update);
+  });
+  update();
+</script>
+</body>
+</html>

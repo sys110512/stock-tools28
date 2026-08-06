@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>운/실력 4분면 매트릭스</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,900&family=Noto+Sans+KR:wght@300;400;500;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#0e1119; --panel:#161b27; --panel-2:#1d2434; --line:#2a3344;
+    --text:#e9e7df; --muted:#8a93a6; --gold:#c8a55b; --gold-dim:#9a7e44;
+    --buy:#3fb07a; --hold:#7fae5e; --sell:#e0a13f; --exit:#e0524f; --wait:#3f82d6;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:#0a0c12;color:var(--text);font-family:"Noto Sans KR",system-ui,sans-serif;line-height:1.55;padding:22px 14px 60px;-webkit-font-smoothing:antialiased}
+  .page{
+    width:794px;max-width:100%;margin:0 auto;background:var(--ink);
+    border:1px solid var(--line);border-radius:6px;padding:28px 30px 30px;
+    box-shadow:0 18px 60px rgba(0,0,0,.5);
+  }
+  .eyebrow{font-family:"IBM Plex Mono",monospace;font-size:10.5px;letter-spacing:.26em;text-transform:uppercase;color:var(--gold);margin-bottom:10px}
+  h1{font-family:"Fraunces",serif;font-weight:900;font-size:30px;line-height:1.08;letter-spacing:-.01em}
+  h1 small{display:block;font-weight:400;font-size:14px;font-style:italic;color:var(--muted);margin-top:6px}
+  .topmeta{margin-top:12px;display:flex;flex-wrap:wrap;gap:6px 18px;font-family:"IBM Plex Mono",monospace;font-size:11px;color:var(--muted)}
+  .topmeta b{color:var(--text);font-weight:500}
+  .warn{margin-top:14px;border:1px solid var(--gold-dim);border-radius:5px;background:rgba(200,165,91,.08);padding:10px 13px;font-size:12.5px;color:#e9d9b4}
+  .warn b{color:var(--gold)}
+
+  h3.sectionh{font-family:"Fraunces",serif;font-size:15px;font-weight:600;margin-bottom:10px;padding-bottom:7px;border-bottom:1px solid var(--line);margin-top:28px}
+  .field{margin-bottom:15px}
+  .field label{display:block;font-size:12.5px;font-weight:500;margin-bottom:5px}
+  .fieldrow2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  input[type=text], input[type=date], textarea, select{
+    width:100%;background:var(--panel-2);color:var(--text);border:1px solid var(--line);
+    border-radius:5px;padding:9px 11px;font-family:"Noto Sans KR",sans-serif;font-size:13px;
+  }
+  textarea{resize:vertical;min-height:50px}
+  select{
+    appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--gold) 50%),linear-gradient(135deg,var(--gold) 50%,transparent 50%);
+    background-position:calc(100% - 16px) 17px,calc(100% - 11px) 17px;background-size:5px 5px,5px 5px;background-repeat:no-repeat;
+  }
+  input:focus, textarea:focus, select:focus{outline:2px solid var(--gold-dim);outline-offset:1px}
+
+  .btn{
+    display:inline-block;font-family:"IBM Plex Mono",monospace;font-size:12px;font-weight:600;
+    padding:9px 16px;border-radius:5px;border:1px solid var(--line);background:var(--panel-2);
+    color:var(--text);cursor:pointer;letter-spacing:.03em;
+  }
+  .btn.primary{background:var(--gold);color:#0e1119;border-color:var(--gold)}
+  .btn.danger{border-color:var(--exit);color:var(--exit)}
+  .btn:hover{filter:brightness(1.1)}
+  .btnrow{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
+
+  .matrix{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+  .qcell{border:1px solid var(--line);border-radius:6px;padding:16px;text-align:center;background:var(--panel)}
+  .qcell .qcount{font-family:"Fraunces",serif;font-weight:900;font-size:30px}
+  .qcell .qlabel{font-size:12px;font-weight:600;margin-top:4px}
+  .qcell .qpct{font-family:"IBM Plex Mono",monospace;font-size:11px;color:var(--muted);margin-top:4px}
+  .qcell.gg{border-top:3px solid var(--buy)}
+  .qcell.gb{border-top:3px solid var(--hold)}
+  .qcell.bg{border-top:3px solid var(--exit)}
+  .qcell.bb{border-top:3px solid var(--sell)}
+
+  .badge{margin-top:16px;border:1px solid var(--line);border-radius:6px;background:var(--panel);padding:14px 15px;text-align:center}
+  .badge .stage{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.18em;color:var(--muted)}
+  .zoneName{font-family:"Fraunces",serif;font-weight:900;font-size:19px;margin:3px 0 2px}
+  .zoneSub{font-size:12.5px;color:var(--muted)}
+
+  .actions{margin-top:20px}
+  .actionCard{border:1px solid var(--line);border-left-width:4px;border-radius:6px;background:var(--panel);padding:16px 18px}
+  .actSummary{font-size:13.5px;color:#d7d4cb;margin-bottom:11px}
+  .actSummary b{color:var(--gold);font-weight:500}
+  .actList{list-style:none}
+  .actList li{position:relative;padding:6px 0 6px 22px;font-size:12.5px;border-bottom:1px dashed var(--line)}
+  .actList li:last-child{border-bottom:none}
+  .actList li::before{content:"";position:absolute;left:2px;top:13px;width:7px;height:7px;border-radius:50%;background:var(--gold)}
+  .actverb{display:inline-block;font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.1em;padding:3px 9px;border-radius:4px;margin-bottom:10px;font-weight:600}
+
+  .entrylist{margin-top:14px;display:flex;flex-direction:column;gap:10px}
+  .entrycard{border:1px solid var(--line);border-radius:5px;background:var(--panel);padding:10px 13px}
+  .entrycard .ehead{display:flex;justify-content:space-between;align-items:center;gap:10px}
+  .entrycard .esubj{font-size:13px;font-weight:500}
+  .entrycard .etag{font-family:"IBM Plex Mono",monospace;font-size:9.5px;font-weight:700;padding:2px 7px;border-radius:3px;white-space:nowrap}
+  .entrycard .edate{font-family:"IBM Plex Mono",monospace;font-size:10px;color:var(--gold-dim);margin-top:3px}
+  .entrycard .enote{font-size:11.5px;color:var(--muted);margin-top:5px}
+  .empty{font-size:12.5px;color:var(--muted);padding:20px;text-align:center;border:1px dashed var(--line);border-radius:6px}
+
+  .usage{margin-top:26px}
+  .usage ol, .usage ul{padding-left:20px;font-size:12.5px;color:#d7d4cb}
+  .usage li{margin-bottom:6px}
+  .usage li b{color:var(--gold)}
+  .usage .lead{font-size:12.5px;color:var(--muted);margin-bottom:9px}
+  .usage .keycap{font-family:"IBM Plex Mono",monospace;font-size:11px;background:rgba(200,165,91,.13);border:1px solid var(--gold-dim);border-radius:3px;padding:1px 5px;color:var(--gold);white-space:nowrap}
+  .backupbox{margin-top:14px;border:1px solid var(--line);border-radius:6px;background:var(--panel-2);padding:14px 16px}
+  .backupbox textarea{min-height:80px;font-family:"IBM Plex Mono",monospace;font-size:11px}
+  .backupbox .field label .w{font-family:"IBM Plex Mono",monospace;font-size:10px;color:var(--gold-dim);margin-left:6px}
+
+  footer{margin-top:30px;border-top:1px solid var(--line);padding-top:14px}
+  .disc{font-size:11px;color:var(--muted);line-height:1.7}
+  .disc b{color:var(--gold)}
+  .src{font-family:"IBM Plex Mono",monospace;font-size:10px;color:var(--gold-dim);margin-top:8px}
+
+  @media (max-width:720px){
+    .fieldrow2{grid-template-columns:1fr}
+    .matrix{grid-template-columns:1fr}
+    .page{padding:22px 18px}
+  }
+  @media print{
+    body{background:#fff;padding:0}
+    .page{box-shadow:none;border:none;width:100%}
+    @page{size:A4;margin:12mm}
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="eyebrow">Mauboussin's Luck/Skill Quadrant · Local-Save Tracker</div>
+  <h1>운/실력 4분면 매트릭스
+    <small>결과가 아니라 "그때의 판단 과정이 좋았는가"와 "결과가 좋았는가"를 따로 평가해 4분면에 누적 기록합니다. 결과만 보고 나쁜 습관을 학습하는 것을 막기 위한 도구입니다.</small>
+  </h1>
+  <div class="topmeta">
+    <span>저장 방식 = <b>이 브라우저의 로컬 저장소(localStorage)</b></span>
+    <span>근거 = <b>마이클 모부신 — 운과 실력의 스펙트럼</b></span>
+  </div>
+  <div class="warn"><b>핵심:</b> "나쁜 결정·좋은 결과"(운 좋은 무모함)가 반복해서 쌓이면, 실제로는 위험한 방식인데도 결과가 좋았다는 이유로 그 방식을 계속 반복하게 됩니다. 이것이 가장 위험한 학습 오염입니다.</div>
+  <div class="warn"><b>중요:</b> 기록은 <b>이 파일을 연 브라우저에만</b> 저장됩니다. 다른 브라우저나 다른 컴퓨터에서는 보이지 않습니다. 브라우저 데이터를 지우면 기록도 함께 사라질 수 있으니, 주기적으로 아래 "내보내기(백업)" 기능으로 파일을 저장해두세요.</div>
+  <div class="warn" id="storageWarn" style="display:none;border-color:var(--exit);color:#f0b8b6"><b>알림:</b> 이 브라우저 환경에서는 자동 저장이 지원되지 않아, <b>지금 이 창을 닫으면 기록이 사라집니다.</b> 작업을 마치기 전에 반드시 "내보내기"로 백업하세요.</div>
+
+  <h3 class="sectionh">새 판정 추가</h3>
+  <div class="fieldrow2">
+    <div class="field">
+      <label>날짜</label>
+      <input type="date" id="f_date">
+    </div>
+    <div class="field">
+      <label>결정 내용 <span style="font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--gold-dim)">한 문장</span></label>
+      <input type="text" id="f_decision" placeholder="예: 삼성전자 비중 확대">
+    </div>
+  </div>
+  <div class="fieldrow2">
+    <div class="field">
+      <label>결정 품질 <span style="font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--gold-dim)">그 시점 과정이 합리적이었는가</span></label>
+      <select id="f_decisionQ">
+        <option value="good">좋은 결정 (과정이 합리적)</option>
+        <option value="bad">나쁜 결정 (과정에 결함)</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>결과</label>
+      <select id="f_outcome">
+        <option value="good">좋은 결과</option>
+        <option value="bad">나쁜 결과</option>
+      </select>
+    </div>
+  </div>
+  <div class="field">
+    <label>메모 <span style="font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--gold-dim)">배운 점, 선택입력</span></label>
+    <textarea id="f_note" placeholder="이 경험에서 배운 점"></textarea>
+  </div>
+  <div class="btnrow" style="margin-top:0">
+    <button class="btn primary" id="btnSave">저장</button>
+  </div>
+
+  <h3 class="sectionh">누적 분포</h3>
+  <div class="matrix">
+    <div class="qcell gg"><div class="qcount" id="cnt_gg">0</div><div class="qlabel">좋은결정 · 좋은결과</div><div class="qpct" id="pct_gg">0%</div></div>
+    <div class="qcell gb"><div class="qcount" id="cnt_gb">0</div><div class="qlabel">좋은결정 · 나쁜결과</div><div class="qpct" id="pct_gb">0%</div></div>
+    <div class="qcell bg"><div class="qcount" id="cnt_bg">0</div><div class="qlabel">나쁜결정 · 좋은결과</div><div class="qpct" id="pct_bg">0%</div></div>
+    <div class="qcell bb"><div class="qcount" id="cnt_bb">0</div><div class="qlabel">나쁜결정 · 나쁜결과</div><div class="qpct" id="pct_bb">0%</div></div>
+  </div>
+
+  <div class="badge">
+    <div class="stage">종합 판정</div>
+    <div class="zoneName" id="zoneName">기록 대기</div>
+    <div class="zoneSub" id="zoneSub"></div>
+  </div>
+
+  <div class="actions">
+    <h3 id="actHead" class="sectionh" style="margin-top:0">상세 설명</h3>
+    <div class="actionCard" id="actionCard">
+      <span class="actverb" id="actVerb"></span>
+      <div class="actSummary" id="actSummary"></div>
+      <ul class="actList" id="actList"></ul>
+    </div>
+  </div>
+
+  <h3 class="sectionh">기록 목록</h3>
+  <div class="entrylist" id="entryList"></div>
+  <div class="btnrow">
+    <button class="btn danger" id="btnClearAll">전체 기록 삭제</button>
+  </div>
+
+  <h3 class="sectionh">내보내기 · 가져오기</h3>
+  <div class="backupbox">
+    <div class="btnrow" style="margin-top:0">
+      <button class="btn" id="btnExport">내보내기 (JSON 다운로드)</button>
+      <button class="btn" id="btnCopyExport">클립보드로 복사</button>
+    </div>
+    <div class="field" style="margin-top:14px">
+      <label>가져오기 · 방법 1 <span class="w">백업 파일을 그대로 선택 — 잘릴 염려가 없어 가장 안전합니다</span></label>
+      <input type="file" id="f_importFile" accept=".json,application/json" style="display:none">
+      <button class="btn primary" id="btnImportFile">백업 JSON 파일 선택해서 불러오기</button>
+    </div>
+    <div class="field" style="margin-top:14px">
+      <label>가져오기 · 방법 2 <span class="w">JSON을 붙여넣고 불러오기 클릭 — 반드시 처음 [ 부터 마지막 ] 까지 전부</span></label>
+      <textarea id="f_import" placeholder="여기에 백업 JSON을 붙여넣으세요"></textarea>
+    </div>
+    <div class="btnrow">
+      <button class="btn" id="btnImport">불러오기 (追加)</button>
+      <button class="btn" id="btnSelectAll">칸 안의 내용 전체 선택</button>
+    </div>
+  </div>
+
+  <div class="usage">
+    <h3 class="sectionh" style="margin-top:26px">사용 방법 · 이렇게 쓰면 됩니다</h3>
+    <div class="lead">이 도구는 <b>"결과가 좋았다"와 "판단이 좋았다"를 따로 채점해 쌓아두는 기록장</b>입니다. 운으로 번 것을 실력으로 착각하지 않기 위한 것입니다.</div>
+    <ol>
+      <li><b>결과가 나온 뒤에 판정합니다.</b> 결정 내용을 한 문장으로 적고, "결정 품질"과 "결과"를 각각 고른 뒤 저장을 누릅니다.</li>
+      <li><b>"결정 품질"은 결과를 알기 전 기준으로 매깁니다.</b> 그 시점의 정보만으로 과정이 합리적이었는지를 봅니다. 결과가 좋았다고 결정 품질까지 좋게 주면, 그게 바로 결과편향입니다.</li>
+      <li><b>4분면에 쌓인 분포를 봅니다.</b> 한 건 한 건이 아니라 비율이 말해주는 것을 봅니다.</li>
+    </ol>
+
+    <h3 class="sectionh">기록이 사라지지 않게 하려면 (중요)</h3>
+    <div class="lead">판정 기록은 <b>지금 쓰는 이 브라우저 안에만</b> 저장됩니다. 다른 컴퓨터나 휴대폰에서는 보이지 않고, 브라우저 청소를 하면 지워질 수 있습니다.</div>
+    <ul>
+      <li><b>백업하기 —</b> "내보내기 (JSON 다운로드)"를 누르면 다운로드 폴더에 파일이 하나 생깁니다. 그게 백업본입니다. <b>한 달에 한 번</b>이면 충분합니다.</li>
+      <li><b>되살리기 · 다른 컴퓨터로 옮기기 —</b> 그 컴퓨터에서 이 페이지를 열고 <b>"백업 JSON 파일 선택해서 불러오기"</b>를 누른 뒤, 받아둔 파일을 고르면 끝입니다.</li>
+      <li><b>불러와도 기존 기록은 지워지지 않습니다.</b> 새 것만 더해지고, 같은 기록은 중복으로 들어가지 않습니다.</li>
+      <li><b>붙여넣기 방식은 되도록 쓰지 마세요.</b> 칸 안에서 드래그로 복사하면 내용이 잘려서 오류가 납니다. 꼭 써야 한다면 칸을 클릭하고 <span class="keycap">Ctrl</span> + <span class="keycap">A</span> → <span class="keycap">Ctrl</span> + <span class="keycap">C</span> 로 전체를 복사하세요.</li>
+    </ul>
+
+    <h3 class="sectionh">잘 쓰는 요령</h3>
+    <ul>
+      <li><b>결정저널에 남긴 원래 근거를 다시 읽고 나서 판정하세요.</b> 기억에만 의존하면 사후확신 편향이 개입합니다.</li>
+      <li><b>"나쁜결정·좋은결과"(운 좋은 무모함)가 쌓이는 것을 특히 경계하세요.</b> 결과와 무관하게 위험한 방식일 수 있습니다.</li>
+      <li><b>표본이 최소 10건 이상 쌓여야 패턴이 의미를 가집니다.</b> 몇 건만으로 결론 내리지 마세요.</li>
+    </ul>
+  </div>
+
+  <footer>
+    <div class="disc">
+      <b>본 콘텐츠는 투자 추천이 아닙니다.</b> 이 도구는 사용자가 스스로 평가한 결정 품질과 결과를 분류·집계할 뿐이며, 매수·매도를 추천하거나 판단하지 않습니다. 최종 투자 판단은 본인의 재정 상황과 위험 성향에 따라 스스로 내려야 합니다.
+    </div>
+    <div class="src">근거 자료: 마이클 모부신 「운과 실력의 시소게임」 · Mental Model Library A3 운과 실력 분리 · 저널_누적로그(4분면 분류)</div>
+  </footer>
+
+</div>
+
+<script>
+  function getVar(name){ return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
+  function escapeHtml(str){
+    return String(str).replace(/[&<>"']/g, m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+  }
+
+  let storageAvailable = true;
+  try{ localStorage.setItem('__probe__','1'); localStorage.removeItem('__probe__'); }catch(e){ storageAvailable = false; }
+  if(!storageAvailable){ document.getElementById('storageWarn').style.display = 'block'; }
+  let memoryStore = [];
+
+  const STORAGE_KEY = 'sys_luck_skill_entries_v1';
+  function loadEntries(){
+    if(!storageAvailable) return memoryStore;
+    try{ const raw = localStorage.getItem(STORAGE_KEY); return raw?JSON.parse(raw):[]; }catch(e){ return memoryStore; }
+  }
+  function saveEntries(entries){
+    if(!storageAvailable){ memoryStore = entries; return; }
+    try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(entries)); }catch(e){ memoryStore = entries; }
+  }
+
+  function todayStr(){
+    const d = new Date();
+    const pad = n=>String(n).padStart(2,'0');
+    return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+  }
+  document.getElementById('f_date').value = todayStr();
+
+  const QUAD_META = {
+    gg: {label:"좋은결정·좋은결과", name:"실력이 결과로 이어짐", color:"var(--buy)"},
+    gb: {label:"좋은결정·나쁜결과", name:"불운 — 과정은 유지해도 됨", color:"var(--hold)"},
+    bg: {label:"나쁜결정·좋은결과", name:"운 좋은 무모함 — 학습 오염 위험", color:"var(--exit)"},
+    bb: {label:"나쁜결정·나쁜결과", name:"과정 개선이 필요한 영역", color:"var(--sell)"}
+  };
+
+  function quadKey(decisionQ, outcome){
+    return (decisionQ==='good'?'g':'b') + (outcome==='good'?'g':'b');
+  }
+
+  function render(){
+    const entries = loadEntries();
+    const total = entries.length;
+    const counts = {gg:0, gb:0, bg:0, bb:0};
+    entries.forEach(e=>{ counts[e.quad] = (counts[e.quad]||0)+1; });
+
+    ['gg','gb','bg','bb'].forEach(k=>{
+      document.getElementById('cnt_'+k).textContent = counts[k];
+      document.getElementById('pct_'+k).textContent = total>0 ? (counts[k]/total*100).toFixed(0)+'%' : '0%';
+    });
+
+    if(total===0){
+      document.getElementById('zoneName').textContent = '기록 대기';
+      document.getElementById('zoneSub').textContent = '첫 판정을 추가해보세요';
+      document.getElementById('actionCard').style.borderLeftColor = getVar('--muted');
+      document.getElementById('actVerb').textContent = '대기';
+      document.getElementById('actVerb').style.background = getVar('--muted');
+      document.getElementById('actSummary').textContent = '기록이 쌓이면 사분면별 분포와 해석이 여기에 표시됩니다.';
+      document.getElementById('actList').innerHTML = '';
+    } else {
+      const bgPct = counts.bg/total*100;
+      let zone;
+      if(total < 5){
+        zone = {name:"표본 부족", sub:`현재 ${total}건 — 최소 5건 이상 권장`, color:"var(--wait)", verb:"표본 부족",
+          summary:`아직 ${total}건만 기록되어 패턴을 판단하기엔 이릅니다. 계속 기록을 쌓아보세요.`,
+          acts:["최소 5건, 가능하면 10건 이상 쌓인 뒤 재해석하세요."]};
+      } else if(bgPct <= 10){
+        zone = {name:"양호", sub:"운 좋은 무모함 비중 낮음", color:"var(--buy)", verb:"양호",
+          summary:`'나쁜결정·좋은결과' 비중이 <b>${bgPct.toFixed(0)}%로 낮습니다.</b> 결과가 좋았던 판단들이 대체로 과정도 건전했던 것으로 보입니다.`,
+          acts:["이 비율이 유지되는지 계속 기록하세요.","'좋은결정·나쁜결과'가 있다면 그것은 불운일 뿐이니 과정을 바꿀 필요는 없습니다."]};
+      } else if(bgPct <= 25){
+        zone = {name:"주의", sub:"운 좋은 무모함이 일부 관찰됨", color:"var(--sell)", verb:"주의",
+          summary:`'나쁜결정·좋은결과' 비중이 <b>${bgPct.toFixed(0)}%</b>입니다. 일부 판단은 과정이 부실했음에도 결과가 좋아 그대로 반복될 위험이 있습니다.`,
+          acts:["'나쁜결정·좋은결과'로 분류된 기록들을 다시 읽고, 어떤 과정 결함이 있었는지 구체적으로 짚어보세요.","결과가 좋았다고 해서 그 판단 방식을 강화하지 않도록 주의하세요."]};
+      } else {
+        zone = {name:"경고", sub:"운 좋은 무모함 비중이 높음", color:"var(--exit)", verb:"경고",
+          summary:`'나쁜결정·좋은결과' 비중이 <b>${bgPct.toFixed(0)}%로 높습니다.</b> 결과만 보고 위험한 판단 방식을 계속 강화하고 있을 가능성이 있습니다.`,
+          acts:["가장 최근의 '나쁜결정·좋은결과' 사례를 매매전_심리게이트로 다시 검토해보세요.","'좋은 결과'에 안심하지 말고, 그 판단이 왜 '나쁜 결정'으로 분류됐는지부터 재확인하세요."]};
+      }
+      document.getElementById('zoneName').textContent = zone.name;
+      document.getElementById('zoneSub').textContent = zone.sub;
+      const card = document.getElementById('actionCard');
+      const col = getVar(zone.color);
+      card.style.borderLeftColor = col;
+      const v = document.getElementById('actVerb');
+      v.textContent = zone.verb; v.style.background = col; v.style.color = '#0e1119';
+      document.getElementById('actSummary').innerHTML = zone.summary;
+      document.getElementById('actList').innerHTML = zone.acts.map(a=>'<li>'+a+'</li>').join('');
+    }
+
+    const listEl = document.getElementById('entryList');
+    if(total===0){
+      listEl.innerHTML = '<div class="empty">아직 저장된 기록이 없습니다.</div>';
+      return;
+    }
+    const sorted = entries.slice().sort((a,b)=>b.id-a.id);
+    listEl.innerHTML = sorted.map(e=>{
+      const meta = QUAD_META[e.quad];
+      return `<div class="entrycard">
+        <div class="ehead">
+          <span class="esubj">${escapeHtml(e.decision||'(내용 없음)')}</span>
+          <span class="etag" style="background:${getVar(meta.color)};color:#0e1119">${meta.label}</span>
+        </div>
+        <div class="edate">${e.date}</div>
+        ${e.note?`<div class="enote">${escapeHtml(e.note)}</div>`:''}
+        <div class="ibtns" style="margin-top:8px"><button class="btn danger" style="font-size:10px;padding:4px 9px" onclick="deleteEntry(${e.id})">삭제</button></div>
+      </div>`;
+    }).join('');
+  }
+
+  window.deleteEntry = function(id){
+    let entries = loadEntries();
+    entries = entries.filter(e=>e.id!==id);
+    saveEntries(entries);
+    render();
+  };
+
+  document.getElementById('btnSave').addEventListener('click', function(){
+    const decision = document.getElementById('f_decision').value;
+    if(!decision){ alert('결정 내용을 입력해주세요.'); return; }
+    const decisionQ = document.getElementById('f_decisionQ').value;
+    const outcome = document.getElementById('f_outcome').value;
+    const entry = {
+      id: Date.now(),
+      date: document.getElementById('f_date').value || todayStr(),
+      decision,
+      quad: quadKey(decisionQ, outcome),
+      note: document.getElementById('f_note').value
+    };
+    const entries = loadEntries();
+    entries.push(entry);
+    saveEntries(entries);
+    document.getElementById('f_decision').value = '';
+    document.getElementById('f_note').value = '';
+    document.getElementById('f_date').value = todayStr();
+    render();
+  });
+
+  document.getElementById('btnClearAll').addEventListener('click', function(){
+    if(confirm('저장된 모든 기록을 삭제합니다. 계속하시겠습니까? (내보내기로 백업하지 않았다면 복구할 수 없습니다)')){
+      saveEntries([]);
+      render();
+    }
+  });
+
+  /* ===== 내보내기 · 가져오기 ===== */
+  function exportJSON(){
+    return JSON.stringify(loadEntries(), null, 2);
+  }
+
+  document.getElementById('btnExport').addEventListener('click', function(){
+    try{
+      const blob = new Blob([exportJSON()], {type:'application/json'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'luck_skill_backup_'+todayStr()+'.json';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }catch(e){
+      alert('다운로드에 실패했습니다. 아래 "클립보드로 복사"를 이용해보세요.');
+    }
+  });
+
+  document.getElementById('btnCopyExport').addEventListener('click', function(){
+    const data = exportJSON();
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(data).then(()=>alert('클립보드에 복사되었습니다.')).catch(()=>{
+        document.getElementById('f_import').value = data;
+        alert('클립보드 복사에 실패해 아래 가져오기 칸에 표시했습니다. 직접 복사해두세요.');
+      });
+    } else {
+      document.getElementById('f_import').value = data;
+      alert('이 브라우저는 클립보드 API를 지원하지 않아 아래 가져오기 칸에 표시했습니다. 직접 복사해두세요.');
+    }
+  });
+
+  // 붙여넣기가 중간에 잘렸는지 먼저 진단한다. 잘린 경우가 형식 오류의 대부분이다.
+  function parseBackup(raw){
+    try{
+      return { ok:true, data: JSON.parse(raw) };
+    }catch(e){
+      const head = raw.charAt(0);
+      const tail = raw.charAt(raw.length-1);
+      if(head === '[' && tail !== ']'){
+        return { ok:false, msg:
+          '붙여넣은 내용이 중간에 잘렸습니다.\n\n'
+          + '백업 JSON은 [ 로 시작해서 ] 로 끝나야 하는데, 마지막 글자가 "'+tail+'" 입니다.\n'
+          + '텍스트 칸 안을 클릭한 뒤 Ctrl+A → Ctrl+C 로 전체를 복사하거나,\n'
+          + '위의 "백업 JSON 파일 선택해서 불러오기"를 사용하세요.\n\n'
+          + '(원본 오류: '+e.message+')' };
+      }
+      return { ok:false, msg:'JSON 형식을 확인해주세요: '+e.message };
+    }
+  }
+
+  function applyImport(raw){
+    raw = String(raw == null ? '' : raw).trim();
+    if(!raw){ alert('불러올 내용이 없습니다.'); return; }
+
+    const parsed = parseBackup(raw);
+    if(!parsed.ok){ alert(parsed.msg); return; }
+
+    let imported = parsed.data;
+    if(!Array.isArray(imported)){
+      if(imported && typeof imported === 'object'){ imported = [imported]; }
+      else { alert('백업 형식이 아닙니다. 내보내기로 받은 JSON인지 확인해주세요.'); return; }
+    }
+    // quad 값이 없으면 4분면 집계가 깨지므로 걸러낸다
+    imported = imported.filter(e => e && typeof e === 'object' && QUAD_META[e.quad]);
+    if(!imported.length){ alert('불러올 판정 기록이 없습니다. 이 도구의 백업 파일이 맞는지 확인해주세요.'); return; }
+
+    const existing = loadEntries();
+    const existingIds = new Set(existing.map(e=>e.id));
+    const add = [];
+    imported.forEach(function(e, i){
+      if(e.id === undefined || e.id === null || e.id === ''){ e.id = Date.now() + i; }
+      if(existingIds.has(e.id)) return;
+      existingIds.add(e.id);
+      add.push(e);
+    });
+    saveEntries(existing.concat(add));
+    render();
+    alert(`${imported.length}건 중 신규 ${add.length}건을 불러왔습니다.`);
+  }
+
+  document.getElementById('btnImport').addEventListener('click', function(){
+    applyImport(document.getElementById('f_import').value);
+  });
+
+  document.getElementById('btnSelectAll').addEventListener('click', function(){
+    const ta = document.getElementById('f_import');
+    ta.focus();
+    ta.select();
+  });
+
+  document.getElementById('btnImportFile').addEventListener('click', function(){
+    document.getElementById('f_importFile').click();
+  });
+
+  document.getElementById('f_importFile').addEventListener('change', function(ev){
+    const file = ev.target.files && ev.target.files[0];
+    if(!file) return;
+    const reader = new FileReader();
+    reader.onload = function(){ applyImport(reader.result); };
+    reader.onerror = function(){ alert('파일을 읽지 못했습니다. 다시 시도해주세요.'); };
+    reader.readAsText(file, 'utf-8');
+    ev.target.value = '';
+  });
+
+  render();
+</script>
+</body>
+</html>

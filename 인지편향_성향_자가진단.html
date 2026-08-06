@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>인지편향 성향 자가진단 (8모듈 통합)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,900&family=Noto+Sans+KR:wght@300;400;500;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#0e1119; --panel:#161b27; --panel-2:#1d2434; --line:#2a3344;
+    --text:#e9e7df; --muted:#8a93a6; --gold:#c8a55b; --gold-dim:#9a7e44;
+    --buy:#3fb07a; --hold:#7fae5e; --sell:#e0a13f; --exit:#e0524f; --wait:#3f82d6;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:#0a0c12;color:var(--text);font-family:"Noto Sans KR",system-ui,sans-serif;line-height:1.55;padding:22px 14px 60px;-webkit-font-smoothing:antialiased}
+  .page{
+    width:794px;max-width:100%;margin:0 auto;background:var(--ink);
+    border:1px solid var(--line);border-radius:6px;padding:28px 30px 30px;
+    box-shadow:0 18px 60px rgba(0,0,0,.5);
+  }
+  .num{font-family:"IBM Plex Mono",monospace;font-variant-numeric:tabular-nums}
+  .eyebrow{font-family:"IBM Plex Mono",monospace;font-size:10.5px;letter-spacing:.26em;text-transform:uppercase;color:var(--gold);margin-bottom:10px}
+  h1{font-family:"Fraunces",serif;font-weight:900;font-size:30px;line-height:1.08;letter-spacing:-.01em}
+  h1 small{display:block;font-weight:400;font-size:14px;font-style:italic;color:var(--muted);margin-top:6px}
+  .topmeta{margin-top:12px;display:flex;flex-wrap:wrap;gap:6px 18px;font-family:"IBM Plex Mono",monospace;font-size:11px;color:var(--muted)}
+  .topmeta b{color:var(--text);font-weight:500}
+  .warn{margin-top:14px;border:1px solid var(--gold-dim);border-radius:5px;background:rgba(200,165,91,.08);padding:10px 13px;font-size:12.5px;color:#e9d9b4}
+  .warn b{color:var(--gold)}
+
+  .modulehead{margin-top:34px;padding-top:20px;border-top:2px solid var(--line)}
+  .modulehead:first-of-type{margin-top:22px}
+  .modulehead .eyebrow2{font-family:"IBM Plex Mono",monospace;font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold-dim);margin-bottom:6px}
+  .modulehead h2.mtitle{font-family:"Fraunces",serif;font-size:22px;font-weight:700}
+  .modulehead .msub{font-size:13px;color:var(--muted);margin-top:4px}
+  .modulehead .msub b{color:var(--text);font-weight:500}
+
+  .badge{margin-top:12px;border:1px solid var(--line);border-radius:6px;background:var(--panel);padding:14px 15px;text-align:center}
+  .badge .stage{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.18em;color:var(--muted)}
+  .zoneName{font-family:"Fraunces",serif;font-weight:900;font-size:19px;margin:3px 0 2px}
+  .zoneSub{font-size:12.5px;color:var(--muted)}
+  .conf{margin-top:9px;font-family:"IBM Plex Mono",monospace;font-size:10.5px;color:var(--gold-dim)}
+
+  .actions{margin-top:20px}
+  .actionCard{border:1px solid var(--line);border-left-width:4px;border-radius:6px;background:var(--panel);padding:16px 18px}
+  .actSummary{font-size:13.5px;color:#d7d4cb;margin-bottom:11px}
+  .actSummary b{color:var(--gold);font-weight:500}
+  .actList{list-style:none}
+  .actList li{position:relative;padding:6px 0 6px 22px;font-size:12.5px;border-bottom:1px dashed var(--line)}
+  .actList li:last-child{border-bottom:none}
+  .actList li::before{content:"";position:absolute;left:2px;top:13px;width:7px;height:7px;border-radius:50%;background:var(--gold)}
+  .actList li b{font-weight:700}
+  .actverb{display:inline-block;font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.1em;padding:3px 9px;border-radius:4px;margin-bottom:10px;font-weight:600}
+
+  .redflags{margin-top:14px;display:flex;flex-direction:column;gap:8px}
+  .rf-item{border:1px solid var(--line);border-radius:5px;background:var(--panel);padding:10px 12px}
+  .rf-item .rf-top{display:flex;justify-content:space-between;align-items:flex-start;font-size:13px;font-weight:500;gap:10px}
+  .rf-item .rf-flag{font-family:"IBM Plex Mono",monospace;font-size:10px;font-weight:700;padding:2px 8px;border-radius:3px;white-space:nowrap;margin-top:2px}
+  .rf-item .rf-explain{font-size:12px;color:var(--muted);margin-top:6px;line-height:1.6;padding-left:25px}
+  .rf-item .rf-explain b{color:var(--gold)}
+  .rf-item label{display:flex;align-items:flex-start;gap:9px;cursor:pointer;flex:1;font-weight:500}
+  .rf-item input[type=checkbox]{width:16px;height:16px;margin-top:2px;accent-color:var(--gold);flex-shrink:0;cursor:pointer}
+
+  .usage{margin-top:26px}
+  .usage h3{font-family:"Fraunces",serif;font-size:15px;font-weight:600;margin-bottom:10px;padding-bottom:7px;border-bottom:1px solid var(--line)}
+  .usage ol{padding-left:20px;font-size:12.5px;color:#d7d4cb}
+  .usage li{margin-bottom:6px}
+  .usage li b{color:var(--gold)}
+
+  footer{margin-top:30px;border-top:1px solid var(--line);padding-top:14px}
+  .disc{font-size:11px;color:var(--muted);line-height:1.7}
+  .disc b{color:var(--gold)}
+  .src{font-family:"IBM Plex Mono",monospace;font-size:10px;color:var(--gold-dim);margin-top:8px}
+
+  @media (max-width:720px){
+    .page{padding:22px 18px}
+  }
+  @media print{
+    body{background:#fff;padding:0}
+    .page{box-shadow:none;border:none;width:100%}
+    @page{size:A4;margin:12mm}
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="eyebrow">Behavioral Bias Self-Check · 8-Module Bundle</div>
+  <h1>인지편향 성향 자가진단
+    <small>멘탈모델 라이브러리(C1~C6)와 「생각에 관한 생각」(카너먼)의 핵심 편향을 기반으로, 나의 일반적인 투자 성향을 8개 항목으로 점검합니다. 특정 종목이 아니라 "나 자신"을 진단하는 도구입니다.</small>
+  </h1>
+  <div class="topmeta">
+    <span>판단 방식 = <b>정성적 자가진단 (체크할수록 그 편향에 취약함)</b></span>
+    <span>결과는 <b>진단이 아니라 스스로 관찰하는 참고 자료</b>입니다</span>
+  </div>
+  <div class="warn"><b>주의:</b> 이 도구는 임상적 심리 검사가 아니며, 응답은 그날의 기분에 따라 달라질 수 있는 자기보고입니다. "체크 개수가 많다 = 나쁜 투자자"가 아니라, "어떤 상황에서 어떤 편향에 특히 취약한지"를 스스로 알아차리는 것이 목적입니다. 매매 직전 실시간 점검이 필요하다면 별도의 "매매 전 심리 게이트" 도구를 사용하세요.</div>
+
+  <!-- ============ MODULE 1: 손실회피 ============ -->
+  <div class="modulehead">
+    <div class="eyebrow2">Module 1 · Loss Aversion</div>
+    <h2 class="mtitle">손실회피 성향 진단</h2>
+    <div class="msub">전망 이론(카너먼)의 핵심 개념. 손실의 고통은 같은 크기 이익의 기쁨보다 약 2배 크게 느껴진다고 알려져 있습니다. 이 성향이 매도 판단을 왜곡하고 있는지 점검합니다.</div>
+  </div>
+  <div class="badge" style="margin-top:16px">
+    <div class="stage">해당 항목 현황</div>
+    <div class="zoneName" id="m1_zoneName">계산 대기</div>
+    <div class="zoneSub" id="m1_zoneSub"></div>
+    <div class="conf" id="m1_conf"></div>
+  </div>
+  <div class="redflags" id="m1_list" style="margin-top:14px"></div>
+  <div class="actions">
+    <h3 id="m1_actHead">종합 소견</h3>
+    <div class="actionCard" id="m1_actionCard">
+      <span class="actverb" id="m1_actVerb"></span>
+      <div class="actSummary" id="m1_actSummary"></div>
+      <ul class="actList" id="m1_actList"></ul>
+    </div>
+  </div>
+
+  <!-- ============ MODULE 2: 확증편향·귀얇음 ============ -->
+  <div class="modulehead">
+    <div class="eyebrow2">Module 2 · Confirmation Bias</div>
+    <h2 class="mtitle">확증편향·귀얇음 진단</h2>
+    <div class="msub">내 견해를 지지하는 정보만 모으고, 반박 정보는 가볍게 넘기는 경향입니다. 타인의 말에 쉽게 흔들리는 성향과 겹쳐서 나타나는 경우가 많습니다.</div>
+  </div>
+  <div class="badge" style="margin-top:16px">
+    <div class="stage">해당 항목 현황</div>
+    <div class="zoneName" id="m2_zoneName">계산 대기</div>
+    <div class="zoneSub" id="m2_zoneSub"></div>
+    <div class="conf" id="m2_conf"></div>
+  </div>
+  <div class="redflags" id="m2_list" style="margin-top:14px"></div>
+  <div class="actions">
+    <h3 id="m2_actHead">종합 소견</h3>
+    <div class="actionCard" id="m2_actionCard">
+      <span class="actverb" id="m2_actVerb"></span>
+      <div class="actSummary" id="m2_actSummary"></div>
+      <ul class="actList" id="m2_actList"></ul>
+    </div>
+  </div>
+
+  <!-- ============ MODULE 3: 앵커링 ============ -->
+  <div class="modulehead">
+    <div class="eyebrow2">Module 3 · Anchoring</div>
+    <h2 class="mtitle">앵커링 취약도 진단</h2>
+    <div class="msub">매수단가, 전고점, 남이 던진 숫자 같은 임의의 기준점에 판단이 묶이는 경향입니다. 카너먼이 가장 강력한 편향 중 하나로 꼽은 효과입니다.</div>
+  </div>
+  <div class="badge" style="margin-top:16px">
+    <div class="stage">해당 항목 현황</div>
+    <div class="zoneName" id="m3_zoneName">계산 대기</div>
+    <div class="zoneSub" id="m3_zoneSub"></div>
+    <div class="conf" id="m3_conf"></div>
+  </div>
+  <div class="redflags" id="m3_list" style="margin-top:14px"></div>
+  <div class="actions">
+    <h3 id="m3_actHead">종합 소견</h3>
+    <div class="actionCard" id="m3_actionCard">
+      <span class="actverb" id="m3_actVerb"></span>
+      <div class="actSummary" id="m3_actSummary"></div>
+      <ul class="actList" id="m3_actList"></ul>
+    </div>
+  </div>
+
+  <!-- ============ MODULE 4: 처분효과 (성향) ============ -->
+  <div class="modulehead">
+    <div class="eyebrow2">Module 4 · Disposition Effect (Tendency)</div>
+    <h2 class="mtitle">처분효과 성향 진단</h2>
+    <div class="msub">이익 종목은 빨리 팔고 손실 종목은 오래 들고 있는 경향입니다. 손실회피와 심리적 계좌가 결합해 나타나는 대표적 패턴입니다. 실제 데이터로 확인하려면 "심리 데이터 정량진단" 도구를 함께 사용하세요.</div>
+  </div>
+  <div class="badge" style="margin-top:16px">
+    <div class="stage">해당 항목 현황</div>
+    <div class="zoneName" id="m4_zoneName">계산 대기</div>
+    <div class="zoneSub" id="m4_zoneSub"></div>
+    <div class="conf" id="m4_conf"></div>
+  </div>
+  <div class="redflags" id="m4_list" style="margin-top:14px"></div>
+  <div class="actions">
+    <h3 id="m4_actHead">종합 소견</h3>
+    <div class="actionCard" id="m4_actionCard">
+      <span class="actverb" id="m4_actVerb"></span>
+      <div class="actSummary" id="m4_actSummary"></div>
+      <ul class="actList" id="m4_actList"></ul>
+    </div>
+  </div>
+
+  <!-- ============ MODULE 5: 사회적 증거·FOMO ============ -->
+  <div class="modulehead">
+    <div class="eyebrow2">Module 5 · Social Proof / FOMO</div>
+    <h2 class="mtitle">사회적 증거·FOMO 취약도 진단</h2>
+    <div class="msub">다수가 하면 옳아 보이는 심리, 그리고 나만 소외될 것 같은 불안(FOMO: 놓칠까봐 두려운 마음)입니다. 버블과 패닉을 만드는 엔진입니다.</div>
+  </div>
+  <div class="badge" style="margin-top:16px">
+    <div class="stage">해당 항목 현황</div>
+    <div class="zoneName" id="m5_zoneName">계산 대기</div>
+    <div class="zoneSub" id="m5_zoneSub"></div>
+    <div class="conf" id="m5_conf"></div>
+  </div>
+  <div class="redflags" id="m5_list" style="margin-top:14px"></div>
+  <div class="actions">
+    <h3 id="m5_actHead">종합 소견</h3>
+    <div class="actionCard" id="m5_actionCard">
+      <span class="actverb" id="m5_actVerb"></span>
+      <div class="actSummary" id="m5_actSummary"></div>
+      <ul class="actList" id="m5_actList"></ul>
+    </div>
+  </div>
+
+  <!-- ============ MODULE 6: 심리적 반발 ============ -->
+  <div class="modulehead">
+    <div class="eyebrow2">Module 6 · Psychological Reactance</div>
+    <h2 class="mtitle">심리적 반발(reactance) 진단</h2>
+    <div class="msub">자율성을 침해당한다고 느끼면 오히려 반대로 행동하려는 성향입니다. 나쁜 특성이 아니라, 잘 활용하면 "내가 정한 규칙"을 지키는 동력으로 바뀝니다.</div>
+  </div>
+  <div class="badge" style="margin-top:16px">
+    <div class="stage">해당 항목 현황</div>
+    <div class="zoneName" id="m6_zoneName">계산 대기</div>
+    <div class="zoneSub" id="m6_zoneSub"></div>
+    <div class="conf" id="m6_conf"></div>
+  </div>
+  <div class="redflags" id="m6_list" style="margin-top:14px"></div>
+  <div class="actions">
+    <h3 id="m6_actHead">종합 소견</h3>
+    <div class="actionCard" id="m6_actionCard">
+      <span class="actverb" id="m6_actVerb"></span>
+      <div class="actSummary" id="m6_actSummary"></div>
+      <ul class="actList" id="m6_actList"></ul>
+    </div>
+  </div>
+
+  <!-- ============ MODULE 7: 심리적 계좌·소유효과 ============ -->
+  <div class="modulehead">
+    <div class="eyebrow2">Module 7 · Mental Accounting &amp; Endowment Effect</div>
+    <h2 class="mtitle">심리적 계좌·소유효과 진단</h2>
+    <div class="msub">돈에 꼬리표를 붙여 원천·용도별로 다르게 취급하는 심리적 계좌, 그리고 내가 가진 것의 가치를 실제보다 높게 평가하는 소유효과입니다. 「생각에 관한 생각」 4부의 핵심 개념입니다.</div>
+  </div>
+  <div class="badge" style="margin-top:16px">
+    <div class="stage">해당 항목 현황</div>
+    <div class="zoneName" id="m7_zoneName">계산 대기</div>
+    <div class="zoneSub" id="m7_zoneSub"></div>
+    <div class="conf" id="m7_conf"></div>
+  </div>
+  <div class="redflags" id="m7_list" style="margin-top:14px"></div>
+  <div class="actions">
+    <h3 id="m7_actHead">종합 소견</h3>
+    <div class="actionCard" id="m7_actionCard">
+      <span class="actverb" id="m7_actVerb"></span>
+      <div class="actSummary" id="m7_actSummary"></div>
+      <ul class="actList" id="m7_actList"></ul>
+    </div>
+  </div>
+
+  <!-- ============ MODULE 8: 프레이밍 효과 ============ -->
+  <div class="modulehead">
+    <div class="eyebrow2">Module 8 · Framing Effect</div>
+    <h2 class="mtitle">프레이밍 효과 취약도 진단</h2>
+    <div class="msub">동일한 정보라도 표현 방식(이득 틀 vs 손실 틀)에 따라 다른 선택을 하게 되는 경향입니다. "생존율 90%"와 "사망률 10%"에 다르게 반응하는지 점검합니다.</div>
+  </div>
+  <div class="badge" style="margin-top:16px">
+    <div class="stage">해당 항목 현황</div>
+    <div class="zoneName" id="m8_zoneName">계산 대기</div>
+    <div class="zoneSub" id="m8_zoneSub"></div>
+    <div class="conf" id="m8_conf"></div>
+  </div>
+  <div class="redflags" id="m8_list" style="margin-top:14px"></div>
+  <div class="actions">
+    <h3 id="m8_actHead">종합 소견</h3>
+    <div class="actionCard" id="m8_actionCard">
+      <span class="actverb" id="m8_actVerb"></span>
+      <div class="actSummary" id="m8_actSummary"></div>
+      <ul class="actList" id="m8_actList"></ul>
+    </div>
+  </div>
+
+  <!-- USAGE (shared) -->
+  <div class="usage">
+    <h3>사용 방법 (공통)</h3>
+    <div class="usagenote" style="font-size:12px;color:#8a93a6;margin-bottom:10px;line-height:1.7">입력값은 <b style="color:#c8a55b">저장되지 않습니다</b>. 새로고침하거나 창을 닫으면 초기화되니, 남겨야 할 결과는 화면을 캡처하거나 따로 기록해두세요.</div>
+    <ol>
+      <li><b>실제 매매 행동을 떠올리며 체크하세요.</b> "이래야 한다"가 아니라 "실제로 그렇게 행동한 적이 있는가"를 기준으로 답하는 것이 정확한 자가진단의 핵심입니다.</li>
+      <li><b>체크가 많다고 나쁜 것이 아닙니다.</b> 8개 편향 중 나에게 특히 강하게 나타나는 것이 무엇인지 알아차리는 것이 목적입니다.</li>
+      <li><b>한 번의 결과에 일희일비하지 말고, 분기마다 재진단해보세요.</b> 같은 항목이 반복해서 높게 나온다면 그것이 나의 "1순위 감시 대상"입니다 (투자헌법의 개념).</li>
+      <li><b>이 결과를 저널·투자헌법과 연결하세요.</b> 여기서 확인된 취약 편향을 매매 전 심리 게이트 체크 항목에 반영하면 실행력이 높아집니다.</li>
+      <li><b>정량적 확인이 필요한 항목(손실회피, 처분효과, 과신)은 "심리 데이터 정량진단" 도구로 실제 매매 기록을 근거로 다시 확인하세요.</b></li>
+    </ol>
+  </div>
+
+  <footer>
+    <div class="disc">
+      <b>본 콘텐츠는 투자 추천이 아니며 심리 검사 도구도 아닙니다.</b> 이 자가진단은 자기보고 방식으로, 결과는 확정된 진단이 아니라 스스로를 관찰하기 위한 참고 자료입니다. 결과를 근거로 특정 매매를 추천하거나 금지하지 않습니다. 최종 투자판단은 본인의 재정 상황과 위험 성향에 따라 스스로 내려야 합니다.
+    </div>
+    <div class="src">근거 자료: 멘탈모델 라이브러리 C1~C6 · 대니얼 카너먼 「생각에 관한 생각(Thinking, Fast and Slow)」 · 나의 투자헌법(1층 약점 패턴)</div>
+  </footer>
+
+</div>
+
+<script>
+  function getVar(name){ return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
+
+  function bandFor(frac, bands){
+    for(const b of bands){ if(frac <= b.max + 1e-9) return b; }
+    return bands[bands.length-1];
+  }
+
+  // N=4 항목 공통 경계값 (0/1/2/3/4개 체크가 각각 정확히 낮음/보통/높음/매우높음에 대응하도록 보정)
+  const BANDS4 = {
+    veryLow:0.125, low:0.375, mid:0.625, high:1.01
+  };
+
+  function renderChecklistModule(cfg){
+    const listEl = document.getElementById(cfg.prefix+'_list');
+    listEl.innerHTML = cfg.items.map((it,i)=>`
+      <div class="rf-item">
+        <div class="rf-top">
+          <label>
+            <input type="checkbox" id="${cfg.prefix}_c${i}">
+            <span>${i+1}. ${it.text}</span>
+          </label>
+          <span class="rf-flag" id="${cfg.prefix}_f${i}"></span>
+        </div>
+        <div class="rf-explain" id="${cfg.prefix}_e${i}"></div>
+      </div>`).join('');
+
+    function update(){
+      let checked = 0;
+      cfg.items.forEach((it,i)=>{
+        const cb = document.getElementById(cfg.prefix+'_c'+i);
+        const on = cb.checked;
+        if(on) checked++;
+        const flagEl = document.getElementById(cfg.prefix+'_f'+i);
+        const explainEl = document.getElementById(cfg.prefix+'_e'+i);
+        const flagCol = on ? getVar('--sell') : getVar('--muted');
+        const flagText = on ? '해당' : '해당 없음';
+        flagEl.style.background = flagCol; flagEl.style.color = '#0e1119';
+        flagEl.textContent = flagText;
+        explainEl.innerHTML = on ? it.yes : it.no;
+      });
+      const total = cfg.items.length;
+      const frac = checked/total;
+      const band = bandFor(frac, cfg.bands);
+      document.getElementById(cfg.prefix+'_zoneName').textContent = checked+' / '+total+' 해당 — '+band.name;
+      document.getElementById(cfg.prefix+'_zoneSub').textContent = band.sub;
+      document.getElementById(cfg.prefix+'_conf').textContent = `해당 항목 ${checked}개 / 전체 ${total}개 (${(frac*100).toFixed(0)}%)`;
+      const card = document.getElementById(cfg.prefix+'_actionCard');
+      const col = getVar(band.color);
+      card.style.borderLeftColor = col;
+      const v = document.getElementById(cfg.prefix+'_actVerb');
+      v.textContent = band.verb; v.style.background = col; v.style.color = '#0e1119';
+      document.getElementById(cfg.prefix+'_actHead').textContent = '종합 소견 — '+band.name;
+      document.getElementById(cfg.prefix+'_actSummary').innerHTML = band.summary;
+      document.getElementById(cfg.prefix+'_actList').innerHTML = band.acts.map(a=>'<li>'+a+'</li>').join('');
+    }
+
+    cfg.items.forEach((it,i)=>{
+      document.getElementById(cfg.prefix+'_c'+i).addEventListener('change', update);
+    });
+    update();
+  }
+
+  function stdBands(topic, low, mid, high, veryhigh){
+    return [
+      {max:BANDS4.veryLow, name:"낮음", sub:"해당 항목 없음", color:"var(--buy)", verb:"낮음", summary:low.s, acts:low.a},
+      {max:BANDS4.low, name:"보통", sub:"1개 해당", color:"var(--hold)", verb:"보통", summary:mid.s, acts:mid.a},
+      {max:BANDS4.mid, name:"높음", sub:"2개 해당", color:"var(--sell)", verb:"주의 관찰", summary:high.s, acts:high.a},
+      {max:BANDS4.high, name:"매우 높음", sub:"3~4개 해당", color:"var(--exit)", verb:"1순위 감시대상", summary:veryhigh.s, acts:veryhigh.a}
+    ];
+  }
+
+  // ===== MODULE 1: 손실회피 =====
+  const M1_ITEMS = [
+    {text:"주가가 손실 구간일 때, '오르면 팔겠다'는 목표가를 계속 미룬 적이 많다",
+      yes:"목표가를 계속 미루는 것은 손실을 확정하고 싶지 않은 심리(손실회피)의 전형적인 신호입니다. 목표가 자체가 매수 논리가 아니라 손익 상황에 따라 움직이고 있지 않은지 점검해보세요.",
+      no:"목표가를 손익 상황과 무관하게 유지하고 있다면, 이 항목에서는 손실회피의 영향이 크지 않은 것으로 보입니다."},
+    {text:"이익 구간에 있는 종목은 조금만 올라도 서둘러 매도하는 편이다",
+      yes:"이익을 빨리 확정하려는 조바심은 손실회피의 거울상입니다. 매수 논리가 아직 유효한데도 '이익을 놓칠까봐' 조기 매도하고 있지 않은지 확인해보세요.",
+      no:"이익 구간에서도 매수 논리를 기준으로 보유·매도를 결정하고 있다면 양호한 신호입니다."},
+    {text:"손실을 '확정'하는 것 자체가 실제 손실 금액보다 더 고통스럽게 느껴진다",
+      yes:"손실 확정 자체에 대한 심리적 고통이 크다는 것은 전망 이론이 말하는 손실회피(손실이 이익보다 약 2배 아프게 느껴짐)가 강하게 작동하고 있다는 신호입니다.",
+      no:"손실 확정에 대한 심리적 저항이 크지 않다면, 이 항목에서는 상대적으로 안정적인 편입니다."},
+    {text:"매수 논리가 깨졌는데도 '본전만 되면 팔겠다'며 계속 보유한 적이 있다",
+      yes:"'본전'은 시장이 모르는 나만의 기준점입니다. 매수 논리가 깨졌다면 본전 여부와 무관하게 재평가해야 하는데, 이 항목이 체크됐다면 앵커링과 손실회피가 함께 작동한 사례일 가능성이 큽니다.",
+      no:"매수 논리 훼손 여부로 매도를 결정하고 있다면, 투자헌법 원칙 4(가격이 아니라 논리로 판단)에 부합하는 상태입니다."}
+  ];
+  const M1_BANDS = stdBands("loss",
+    {s:"손실회피 관련 항목에 <b>해당하는 것이 없습니다.</b> 손익 상황보다 매수 논리를 기준으로 판단하는 경향이 강해 보입니다.", a:["이 항목이 낮게 유지되는지 다음 분기에도 재확인해보세요.","시장이 급락하는 상황에서도 이 패턴이 유지되는지가 진짜 검증 지점입니다."]},
+    {s:"손실회피 항목 중 <b>1개가 해당</b>됩니다. 특정 상황(예: 큰 손실 구간)에서만 제한적으로 나타나는 것으로 보입니다.", a:["해당된 항목이 구체적으로 어떤 상황에서 나타나는지 저널에 기록해보세요.","4층 룰의 '가격이 아니라 논리' 원칙을 그 상황에 다시 적용해보세요."]},
+    {s:"손실회피 항목 중 <b>2개가 해당</b>됩니다. 손익 상황이 매도·보유 판단에 상당한 영향을 주고 있을 가능성이 있습니다.", a:["보유 종목을 '오늘 처음 이 가격에 산다면?' 질문으로 재평가해보세요(제로베이스 질문).","매도 기준을 손익률이 아니라 매수 논리 유효성으로 재설정하는 것을 고려해보세요."]},
+    {s:"손실회피 항목이 <b>3~4개 해당</b>됩니다. 투자헌법이 지목하는 핵심 약점 패턴일 가능성이 높아, 1순위로 감시할 필요가 있습니다.", a:["매매 전 심리 게이트 도구를 활용해 이 편향이 개입했는지 매번 확인하세요.","'심리 데이터 정량진단'의 처분효과 계산기로 실제 보유기간 데이터를 통해 이 성향을 다시 검증해보세요."]}
+  );
+
+  // ===== MODULE 2: 확증편향·귀얇음 =====
+  const M2_ITEMS = [
+    {text:"내 견해와 다른 기사·리포트는 대충 훑고, 내 생각과 맞는 자료는 꼼꼼히 읽는 편이다",
+      yes:"이는 확증편향의 전형적인 정보 소비 패턴입니다. 반증 정보를 의도적으로 더 꼼꼼히 읽는 습관(반증 우선 원칙)이 이 편향의 해독제입니다.",
+      no:"반박 자료도 동일한 주의를 기울여 읽고 있다면, 확증편향의 영향이 상대적으로 적은 편입니다."},
+    {text:"산 이후에는 그 종목에 대한 긍정적인 뉴스만 눈에 잘 들어온다",
+      yes:"매수 후 긍정적 정보만 눈에 들어오는 것은 자신의 결정을 정당화하려는 심리(인지 부조화 해소)와 확증편향이 결합된 현상입니다.",
+      no:"매수 이후에도 부정적 뉴스에 동일하게 주의를 기울이고 있다면 양호한 신호입니다."},
+    {text:"지인이나 커뮤니티에서 특정 종목을 추천하면, 검증 전에 마음이 먼저 기운다",
+      yes:"검증보다 마음이 먼저 기우는 것은 귀 얇음(피암시성)의 신호입니다. 타인의 말은 '정보'로만 받고 '결정'은 별도 검증을 거쳐야 합니다(투자헌법 원칙 5).",
+      no:"타인의 추천에도 검증을 먼저 거치는 습관이 있다면, 이 항목에서는 안정적입니다."},
+    {text:"내 판단에 대한 반박 근거를 매수 전에 의도적으로 찾아본 적이 거의 없다",
+      yes:"반증 우선 원칙(포퍼)의 부재입니다. '내가 틀렸다면 가장 먼저 나타날 신호는 무엇인가'를 매수 전에 스스로 묻는 습관이 필요합니다.",
+      no:"매수 전 반박 근거를 의식적으로 찾고 있다면, 확증편향을 상당히 잘 방어하고 있는 상태입니다."}
+  ];
+  const M2_BANDS = stdBands("confirm",
+    {s:"확증편향·귀얇음 항목에 <b>해당하는 것이 없습니다.</b> 반증 정보를 균형 있게 접하고, 타인의 말에도 검증을 거치는 편으로 보입니다.", a:["이 균형이 시장이 급등·급락할 때도 유지되는지 관찰해보세요.","반증 우선 습관을 계속 유지하세요."]},
+    {s:"확증편향 항목 중 <b>1개가 해당</b>됩니다. 제한적이지만 특정 정보 소비 패턴에서 편향이 나타날 수 있습니다.", a:["해당된 상황을 구체적으로 기록해 어떤 정보원에서 특히 취약한지 확인해보세요.","매수 전 '반증 신호' 기록을 저널에 습관화하세요."]},
+    {s:"확증편향 항목 중 <b>2개가 해당</b>됩니다. 정보 수집 단계에서부터 판단이 한쪽으로 기울어져 있을 가능성이 있습니다.", a:["사람을 만나기 전 내 판단을 먼저 글로 박아두는 습관(닻 내리기)을 시도해보세요.","타인 발언 기반 매매는 24시간 대기 후 재검토하는 규칙을 적용해보세요."]},
+    {s:"확증편향·귀얇음 항목이 <b>3~4개 해당</b>됩니다. 투자헌법이 지목하는 2순위 감시 대상과 정확히 일치하는 패턴입니다.", a:["매매 전 심리 게이트의 '타인의 말이 아니라 내 분석' 항목을 특히 엄격히 적용하세요.","의도적으로 내 견해에 반대되는 자료를 매수 전 최소 1개 이상 찾는 규칙을 만들어보세요."]}
+  );
+
+  // ===== MODULE 3: 앵커링 =====
+  const M3_ITEMS = [
+    {text:"보유 종목을 볼 때 지금 가격이 아니라 내 매수단가를 기준으로 손익을 판단한다",
+      yes:"매수단가는 시장이 전혀 신경 쓰지 않는 나만의 숫자입니다. 판단은 현재 정보 기준으로, 손익은 그 결과일 뿐이어야 합니다.",
+      no:"현재 가격과 정보를 기준으로 재평가하고 있다면 앵커링을 잘 방어하고 있는 상태입니다."},
+    {text:"52주 최고가나 전고점을 '원래 가치'처럼 여기고 그 가격이 오길 기다린다",
+      yes:"전고점은 과거 시장 참여자들의 심리가 만든 숫자일 뿐, 현재의 적정 가치와는 무관할 수 있습니다. 그 가격을 '원래 가치'로 여기는 것은 전형적인 기준점 효과입니다.",
+      no:"전고점에 판단이 묶이지 않고 있다면 이 항목은 양호합니다."},
+    {text:"누군가 먼저 던진 목표가·적정가 숫자를 들으면 이후 내 판단이 그 숫자 근처로 쏠린다",
+      yes:"카너먼의 실험(무작위 숫자도 추정치에 영향을 줌)이 보여주듯, 숫자는 관련이 없어도 기준점으로 작동합니다. 목표가를 듣기 전에 스스로 먼저 추정해보는 습관이 방어책입니다.",
+      no:"타인이 제시한 숫자와 무관하게 독립적으로 추정하고 있다면 양호한 상태입니다."},
+    {text:"'지금 이 가격에 오늘 처음 이 종목을 본다면 살 것인가?'라는 질문에 선뜻 답하기 어렵다",
+      yes:"이 질문(제로베이스 질문)에 답하기 어렵다는 것은, 현재 판단이 매수단가라는 기준점에 상당히 의존하고 있다는 신호입니다.",
+      no:"이 질문에 선뜻 답할 수 있다면, 현재 정보만으로 독립적인 재평가가 가능한 상태입니다."}
+  ];
+  const M3_BANDS = stdBands("anchor",
+    {s:"앵커링 관련 항목에 <b>해당하는 것이 없습니다.</b> 매수단가·전고점 같은 기준점과 무관하게 현재 정보로 재평가하는 편으로 보입니다.", a:["이 습관이 손실 구간에서도 유지되는지가 진짜 검증 지점입니다(손실회피와 결합하기 쉬운 편향이기 때문).","제로베이스 질문을 계속 습관화하세요."]},
+    {s:"앵커링 항목 중 <b>1개가 해당</b>됩니다. 특정 기준점(매수단가 또는 전고점)에 제한적으로 영향받고 있을 수 있습니다.", a:["어떤 숫자가 나의 기준점으로 작용하는지 구체적으로 특정해보세요.","그 숫자를 가리고 현재 정보만으로 다시 추정해보는 연습을 해보세요."]},
+    {s:"앵커링 항목 중 <b>2개가 해당</b>됩니다. 매수단가와 전고점 모두가 판단에 영향을 주고 있을 가능성이 있습니다.", a:["'오늘 처음 본다면?' 질문을 모든 보유 종목에 정기적으로 적용해보세요.","목표가·적정가를 남에게 듣기 전에 스스로 먼저 추정하는 순서를 지켜보세요."]},
+    {s:"앵커링 항목이 <b>3~4개 해당</b>됩니다. 투자헌법이 명시한 1순위 감시 대상(C1)과 정확히 일치합니다.", a:["매매 전 심리 게이트의 '본전 가격에 묶이지 않았다' 항목을 특히 엄격히 점검하세요.","이 편향이 강할 때는 손실회피도 함께 강화되는 경향이 있으니 Module 1과 교차 확인하세요."]}
+  );
+
+  // ===== MODULE 4: 처분효과 (성향) =====
+  const M4_ITEMS = [
+    {text:"이익 난 종목은 더 오를 수 있어도 일단 확정 짓고 싶은 조바심이 든다",
+      yes:"이익을 서둘러 확정하려는 조바심은 처분효과의 전형적인 증상입니다. 매도 기준이 '더 오를 여력이 있는가'가 아니라 '지금 이익을 잃을까봐'로 바뀌어 있지 않은지 확인해보세요.",
+      no:"이익 구간에서도 조바심 없이 매수 논리를 기준으로 판단하고 있다면 양호합니다."},
+    {text:"손실 난 종목은 팔지 않고 '언젠가 반등하겠지'라며 계속 들고 있는 경우가 많다",
+      yes:"근거 없는 반등 기대는 손실 확정을 미루기 위한 합리화일 수 있습니다. 매수 논리가 아직 유효한지, 아니면 희망만 남았는지 구분이 필요합니다.",
+      no:"반등 기대가 아니라 매수 논리 유효성으로 보유를 결정하고 있다면 양호합니다."},
+    {text:"포트폴리오를 보면 이익 종목보다 손실 종목의 평균 보유기간이 더 긴 편이다",
+      yes:"이것이 처분효과의 정량적 정의 그 자체입니다. '심리 데이터 정량진단' 도구로 실제 평균 보유기간을 계산해 이 인상이 맞는지 검증해보는 것을 권장합니다.",
+      no:"보유기간이 손익과 무관하게 비슷하다면, 처분효과의 영향이 적은 편입니다."},
+    {text:"매도 결정을 손익 상황이 아니라 매수 논리 훼손 여부로 내린 적이 드물다",
+      yes:"매도 기준이 논리가 아니라 손익이라면, 처분효과가 매도 프로세스 전반을 지배하고 있을 가능성이 있습니다.",
+      no:"매수 논리 훼손 여부로 매도를 결정하는 것이 일반적이라면, 이 항목은 양호합니다."}
+  ];
+  const M4_BANDS = stdBands("disposition",
+    {s:"처분효과 관련 항목에 <b>해당하는 것이 없습니다.</b> 매도 판단이 손익 상황보다 매수 논리를 따르는 편으로 보입니다.", a:["실제 데이터로도 확인해보고 싶다면 '심리 데이터 정량진단'의 처분효과 계산기를 사용해보세요.","이 패턴이 큰 손실 구간에서도 유지되는지 관찰해보세요."]},
+    {s:"처분효과 항목 중 <b>1개가 해당</b>됩니다. 제한적이지만 특정 상황에서 나타날 수 있습니다.", a:["어떤 조건에서 이 패턴이 나타나는지 저널에 기록해보세요.","매도 기준을 손익률이 아닌 매수 논리 유효성으로 문서화해두세요."]},
+    {s:"처분효과 항목 중 <b>2개가 해당</b>됩니다. 이익은 빨리, 손실은 늦게 처리하는 패턴이 자리잡았을 가능성이 있습니다.", a:["실제 보유기간·수익률 데이터를 '심리 데이터 정량진단'으로 계산해 인상과 실제가 일치하는지 확인하세요.","리밸런싱 시점을 미리 정해두어 감정 개입 없이 기계적으로 매매하는 방법을 고려해보세요."]},
+    {s:"처분효과 항목이 <b>3~4개 해당</b>됩니다. 손실회피(Module 1)와 결합되어 강하게 작동하고 있을 가능성이 큽니다.", a:["매매 전 심리 게이트에서 '만회매매 금지' 항목을 특히 엄격히 적용하세요.","손절 원칙을 감정이 개입하기 전에 미리 숫자로 정해두는 것을 고려해보세요."]}
+  );
+
+  // ===== MODULE 5: 사회적 증거·FOMO =====
+  const M5_ITEMS = [
+    {text:"특정 종목이 화제가 되거나 커뮤니티에서 언급이 급증하면 관심이 급격히 커진다",
+      yes:"화제성에 따른 관심 급증은 사회적 증거(다수가 하면 옳아 보이는 심리)가 작동하고 있다는 신호입니다. 화제성과 펀더멘털은 별개임을 상기할 필요가 있습니다.",
+      no:"화제성과 무관하게 일관된 기준으로 관심을 두고 있다면 양호합니다."},
+    {text:"남들이 다 사는 것 같은 종목을 나만 안 갖고 있으면 불안해진다",
+      yes:"이 불안이 FOMO(놓칠까봐 두려운 마음)입니다. '무리에서 떨어지면 안 된다'는 원초적 본능이 투자 판단에 개입하고 있는 상태일 수 있습니다.",
+      no:"소외감 없이 내 기준으로 판단하고 있다면 이 항목은 양호합니다."},
+    {text:"급등하는 종목을 보면 충분한 분석 없이 추격 매수를 고려한 적이 있다",
+      yes:"가격 움직임 자체가 매수 근거가 되고 있다면, 이는 사회적 증거와 가용성 휴리스틱이 결합된 전형적인 패턴입니다.",
+      no:"급등에도 별도 분석 없이 매수한 적이 없다면 양호한 상태입니다."},
+    {text:"다수의 의견과 다른 판단을 할 때 스스로에 대한 확신이 흔들린다",
+      yes:"다수와 다른 판단에 대한 불안은 역발상 판단을 어렵게 만듭니다. 다수 의견이 항상 틀린 것도 아니지만, 항상 옳은 것도 아니라는 점(투자헌법 원칙 3)을 상기하세요.",
+      no:"다수와 다른 판단에도 스스로의 근거로 버틸 수 있다면 양호한 상태입니다."}
+  ];
+  const M5_BANDS = stdBands("social",
+    {s:"사회적 증거·FOMO 항목에 <b>해당하는 것이 없습니다.</b> 화제성이나 다수 의견과 무관하게 독립적으로 판단하는 편으로 보입니다.", a:["이 독립성이 실제 급등장에서도 유지되는지 관찰해보세요.","역발상 판단이 필요할 때 이 강점을 적극 활용해보세요."]},
+    {s:"사회적 증거 항목 중 <b>1개가 해당</b>됩니다. 특정 상황(강한 화제성)에서 제한적으로 흔들릴 수 있습니다.", a:["화제성이 강한 종목일수록 매수 전 24시간 대기 규칙을 적용해보세요.","해당 상황을 저널에 기록해 패턴을 추적하세요."]},
+    {s:"사회적 증거·FOMO 항목 중 <b>2개가 해당</b>됩니다. 군중 심리가 매수 타이밍에 상당한 영향을 주고 있을 수 있습니다.", a:["급등 직후 24시간 보류 룰(4층 하드룰)을 엄격히 적용하세요.","시장 전체가 한 방향일 때, 그 반대편에 기회나 위험이 있는지 스스로 점검하는 습관을 만들어보세요."]},
+    {s:"사회적 증거·FOMO 항목이 <b>3~4개 해당</b>됩니다. 군중 행동에 대한 취약성이 높아 추격매수·패닉매도 위험이 큰 상태입니다.", a:["매매 전 심리 게이트를 반드시 통과한 뒤에만 화제성 종목을 검토하세요.","커뮤니티·SNS 노출 시간을 매매 판단 시점과 의도적으로 분리하는 것을 고려해보세요."]}
+  );
+
+  // ===== MODULE 6: 심리적 반발 =====
+  const M6_ITEMS = [
+    {text:"누가 특정 종목을 사라고 권하면 오히려 하기 싫어지는 경향이 있다",
+      yes:"이것이 심리적 반발(reactance)입니다. 나쁜 특성이 아니라, 규칙을 '내가 정한 것'으로 리프레임하면 오히려 실행력의 동력이 될 수 있습니다.",
+      no:"타인의 권유에 특별한 거부감이 없다면, 이 항목에서는 반발 성향이 두드러지지 않는 편입니다."},
+    {text:"스스로 정한 규칙은 잘 지키지만, 남이 정해준 규칙은 지키기 어렵다",
+      yes:"자율성이 실행의 핵심 연료라는 신호입니다. 투자 규칙을 만들 때 '내가 스스로 정했다'는 감각을 의도적으로 강화하면 실행력이 높아질 수 있습니다.",
+      no:"규칙의 출처와 무관하게 잘 지키는 편이라면, 이 항목에서는 반발 성향이 크지 않습니다."},
+    {text:"시장이나 전문가가 '이건 이렇게 해야 한다'고 강하게 말하면 반대로 하고 싶어진다",
+      yes:"강한 권고에 대한 반발이 있다면, 전문가 의견을 '검증 대상'으로 다루되(투자헌법 관점) 감정적 반발과 논리적 반박을 구분하는 연습이 필요합니다.",
+      no:"강한 권고에도 감정적 반발 없이 내용을 평가할 수 있다면 양호한 상태입니다."},
+    {text:"규칙을 어긴 후 '내가 정한 것도 아닌데'라며 합리화한 적이 있다",
+      yes:"이 합리화 패턴이 확인된다면, 규칙을 세울 때부터 '내가 나에게 부과하는 것'이라는 문구를 명시적으로 넣는 것이 효과적일 수 있습니다.",
+      no:"규칙 위반 시 출처를 핑계 삼지 않고 스스로 책임지는 편이라면 양호합니다."}
+  ];
+  const M6_BANDS = stdBands("reactance",
+    {s:"심리적 반발 항목에 <b>해당하는 것이 없습니다.</b> 규칙의 출처와 무관하게 일관되게 따르는 편으로 보입니다.", a:["이 성향 자체는 좋고 나쁨의 문제가 아니므로, 참고만 하고 넘어가도 됩니다.","다른 편향(사회적증거 등)과 결합되어 있지 않은지 함께 살펴보세요."]},
+    {s:"심리적 반발 항목 중 <b>1개가 해당</b>됩니다. 특정 상황에서 제한적으로 나타날 수 있습니다.", a:["어떤 상황에서 반발심이 드는지 구체적으로 기록해보세요.","그 규칙을 '내가 정한 것'으로 다시 표현해보는 시도를 해보세요."]},
+    {s:"심리적 반발 항목 중 <b>2개가 해당</b>됩니다. 외부에서 부과된 규칙은 지키기 어려운 경향이 상당히 있는 것으로 보입니다.", a:["투자 규칙을 만들 때 처음부터 '내가 스스로 정한 규칙'이라는 서술로 작성해보세요.","전문가 권고에 대한 반발과, 그 권고 내용 자체의 타당성을 분리해서 평가하는 연습을 해보세요."]},
+    {s:"심리적 반발 항목이 <b>3~4개 해당</b>됩니다. 투자헌법이 지목한 자율성 특성이 강하게 나타나는 상태입니다.", a:["이 특성을 약점이 아니라 연료로 활용하세요 — 헌법을 '남'이 아니라 '과거의 내가 정한 규칙'으로 계속 리프레임하세요.","외부 규칙을 그대로 따르기보다, 스스로 검증한 뒤 나만의 버전으로 재작성하는 것이 실행력에 도움이 될 수 있습니다."]}
+  );
+
+  // ===== MODULE 7: 심리적 계좌·소유효과 =====
+  const M7_ITEMS = [
+    {text:"특정 자금(보너스, 배당금 등)에는 '써도 되는 돈'이라는 꼬리표를 붙여 더 위험하게 굴린다",
+      yes:"돈에는 원래 꼬리표가 없지만, 심리적 계좌는 출처에 따라 다르게 취급하게 만듭니다. '공돈'이라는 이유로 더 위험한 베팅을 하고 있지 않은지 점검해보세요.",
+      no:"자금의 출처와 무관하게 동일한 원칙으로 다루고 있다면 양호합니다."},
+    {text:"내가 보유한 종목의 가치를 객관적 지표보다 높게 평가하는 경향이 있다",
+      yes:"이것이 소유효과(endowment effect)입니다. '이미 내 것이 된' 자산은 실제보다 가치 있게 느껴지기 쉽습니다. 제로베이스 질문으로 재평가하는 것이 방어책입니다.",
+      no:"보유 여부와 무관하게 객관적으로 평가하고 있다면 양호합니다."},
+    {text:"같은 금액이라도 '번 돈'과 '원래 있던 돈'을 다르게 취급해 판단이 달라진다",
+      yes:"돈은 대체 가능한(fungible) 자원이지만, 심리적으로는 원천에 따라 다르게 관리하는 경향이 이 항목에서 확인됩니다.",
+      no:"돈의 출처와 무관하게 일관된 기준으로 관리하고 있다면 양호합니다."},
+    {text:"보유 종목을 팔 때 '내 것'이라는 이유로 제값보다 비싸게 느껴져 매도가 늦어진다",
+      yes:"소유효과가 매도 타이밍에 직접 영향을 주고 있는 사례입니다. 지금 가격에 다시 살 것인지를 기준으로 재평가해보세요.",
+      no:"소유 여부와 무관하게 적정 매도 시점을 판단하고 있다면 양호합니다."}
+  ];
+  const M7_BANDS = stdBands("mental",
+    {s:"심리적 계좌·소유효과 항목에 <b>해당하는 것이 없습니다.</b> 자금 출처나 보유 여부와 무관하게 일관된 기준으로 판단하는 편으로 보입니다.", a:["이 일관성이 목돈(보너스 등)이 생겼을 때도 유지되는지 관찰해보세요.","포트폴리오 전체 관점(넓은 틀짜기)을 계속 유지하세요."]},
+    {s:"이 영역 항목 중 <b>1개가 해당</b>됩니다. 특정 자금이나 종목에 한해 제한적으로 나타날 수 있습니다.", a:["어떤 자금·종목에서 이 패턴이 나타나는지 구체적으로 기록해보세요.","모든 자금을 하나의 계좌처럼 취급하는 '광의의 틀짜기'를 시도해보세요."]},
+    {s:"이 영역 항목 중 <b>2개가 해당</b>됩니다. 자금의 출처나 보유 여부가 판단에 상당한 영향을 주고 있을 수 있습니다.", a:["보유 종목에 대해 '지금 가격에 다시 살 것인가' 질문을 정기적으로 적용해보세요.","보너스·배당금 등 특별한 자금도 기존 원칙과 동일한 기준으로 다루는 규칙을 만들어보세요."]},
+    {s:"심리적 계좌·소유효과 항목이 <b>3~4개 해당</b>됩니다. 자금 관리 전반에 이 편향이 광범위하게 작동하고 있을 가능성이 있습니다.", a:["모든 자산을 하나의 포트폴리오로 통합해서 보는 습관(광의의 틀짜기)을 강하게 적용해보세요.","매도가 늦어지는 종목이 있다면 소유효과 때문은 아닌지 제로베이스 질문으로 재검증하세요."]}
+  );
+
+  // ===== MODULE 8: 프레이밍 효과 =====
+  const M8_ITEMS = [
+    {text:"'수익률 +10%'와 '손실 -10% 방어'처럼 같은 정보를 다르게 표현하면 다른 결정을 내릴 것 같다",
+      yes:"동일한 정보라도 이득 틀과 손실 틀 중 어느 쪽으로 제시되느냐에 따라 판단이 달라진다면, 프레이밍 효과에 취약한 상태입니다.",
+      no:"표현 방식과 무관하게 동일한 판단을 내릴 수 있다면 이 항목은 양호합니다."},
+    {text:"'생존 확률 90%'라는 말이 '실패 확률 10%'라는 말보다 더 안심된다",
+      yes:"논리적으로 동일한 정보인데 다르게 느껴진다면, 이는 프레이밍 효과가 실제로 작동하고 있다는 증거입니다. 항상 반대 틀로도 바꿔 생각해보는 습관이 필요합니다.",
+      no:"두 표현을 동일하게 받아들인다면 프레이밍에 대한 저항력이 있는 편입니다."},
+    {text:"손실을 '비용'이라고 표현하면 '손해'라고 표현할 때보다 덜 아프게 느껴진다",
+      yes:"표현에 따라 심리적 고통의 크기가 달라진다면, 이는 스스로나 타인(애널리스트, 뉴스)이 프레이밍으로 판단을 유도할 여지가 있다는 뜻입니다.",
+      no:"표현과 무관하게 동일한 실질로 받아들인다면 양호합니다."},
+    {text:"같은 투자 정보라도 누가 어떤 어조로 전달하느냐에 따라 판단이 달라진 적이 있다",
+      yes:"전달자의 어조·태도가 판단에 영향을 준다면, 정보의 실질 내용과 전달 방식을 의식적으로 분리해서 평가하는 훈련이 필요합니다.",
+      no:"전달 방식과 무관하게 내용 자체로 평가하고 있다면 양호한 상태입니다."}
+  ];
+  const M8_BANDS = stdBands("framing",
+    {s:"프레이밍 효과 항목에 <b>해당하는 것이 없습니다.</b> 표현 방식과 무관하게 실질 내용으로 판단하는 편으로 보입니다.", a:["이 저항력이 감정적으로 자극적인 뉴스 헤드라인 앞에서도 유지되는지 관찰해보세요.","다른 사람의 프레이밍 전략(애널리스트, 경영진의 낙관적 어조)을 파악하는 데 이 강점을 활용해보세요."]},
+    {s:"프레이밍 효과 항목 중 <b>1개가 해당</b>됩니다. 특정 표현 방식에 제한적으로 영향받을 수 있습니다.", a:["중요한 정보를 접했을 때 의도적으로 반대 틀로 바꿔 다시 읽어보는 습관을 시도해보세요.","어떤 표현에서 특히 영향을 받는지 기록해보세요."]},
+    {s:"프레이밍 효과 항목 중 <b>2개가 해당</b>됩니다. 정보의 실질보다 표현 방식이 판단에 상당한 영향을 주고 있을 수 있습니다.", a:["뉴스나 리포트를 볼 때 숫자(원자료)를 먼저 확인하고 서술은 나중에 참고하는 순서를 시도해보세요.","동일 사안을 다른 매체가 어떻게 다르게 표현하는지 비교해보는 습관을 들여보세요."]},
+    {s:"프레이밍 효과 항목이 <b>3~4개 해당</b>됩니다. 전달 방식이 실질 내용만큼 판단에 큰 영향을 주고 있는 상태입니다.", a:["애널리스트·경영진·뉴스의 어조 이면에 있는 인센티브(멍거의 인센티브 분석)를 함께 점검하세요.","중요한 판단은 원자료(공시, 재무제표)를 직접 확인한 뒤 서술형 요약은 참고자료로만 취급하세요."]}
+  );
+
+  renderChecklistModule({prefix:'m1', items:M1_ITEMS, bands:M1_BANDS});
+  renderChecklistModule({prefix:'m2', items:M2_ITEMS, bands:M2_BANDS});
+  renderChecklistModule({prefix:'m3', items:M3_ITEMS, bands:M3_BANDS});
+  renderChecklistModule({prefix:'m4', items:M4_ITEMS, bands:M4_BANDS});
+  renderChecklistModule({prefix:'m5', items:M5_ITEMS, bands:M5_BANDS});
+  renderChecklistModule({prefix:'m6', items:M6_ITEMS, bands:M6_BANDS});
+  renderChecklistModule({prefix:'m7', items:M7_ITEMS, bands:M7_BANDS});
+  renderChecklistModule({prefix:'m8', items:M8_ITEMS, bands:M8_BANDS});
+</script>
+</body>
+</html>
