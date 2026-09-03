@@ -8,7 +8,7 @@ claude.ai 스킬 라이브러리에 올려둔 커스텀 스킬의 **수정본**�
 
 | 스킬 | 원본 skillId | 이번 수정 |
 |---|---|---|
-| `post-publication-verification` | `skill_0197PKtyxpTwobaPSn5ZiqCN` | 개인용 문서에 한해 7부(개인 의사결정 프레임)를 붙이는 6단계 신설 |
+| `post-publication-verification` | `skill_0197PKtyxpTwobaPSn5ZiqCN` | 개인용 문서에 한해 7부(개인 의사결정 프레임)를 붙이는 6단계 신설. 사전 규칙의 트리거 날짜를 구글 캘린더에 등록하는 6-2 포함 |
 | `sales-report-fact-verification` | `skill_01Q5oohjm8dfA5xewutNakud` | 법적 표현 스캔에 축 6(개인용 7부 유래 문장 혼입) 추가 |
 
 두 스킬은 짝이다. 개인용 쪽을 열었으므로 판매용 쪽 필터도 같이 조였다. **한쪽만 올리지 않는다.**
